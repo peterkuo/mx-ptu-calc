@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="MX">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="mx-ptu-calc — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Mexico PTU statutory profit-sharing calculator: 50% days worked + 50% base wages, 2021 Art. 127 VIII cap (max 3 months salary or 3-year average), and 15 UMA ISR tax exemption.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="mx-ptu-calc">
-  <meta property="og:description" content="mx-ptu-calc — a simple offline counter for phones, tablets and desktops.">
-  <title>mx-ptu-calc</title>
+  <meta property="og:title" content="MX PTU Profit Sharing">
+  <meta property="og:description" content="Calculate Mexico LFT PTU profit sharing (50% days + 50% wages), 2021 cap, and 15 UMA tax exemption offline.">
+  <title>MX PTU Profit Sharing</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,29 +25,323 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">mx-ptu-calc</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <h1 id="appTitle" class="app-title" data-text="appTitle">MX PTU Profit Sharing</h1>
+          <span class="region-badge" data-text="regionBadge">MX Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" class="icon-btn" type="button" aria-label="Help &amp; Legal Basis" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5"/>
+          <path d="M9.4 9.2a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.3-2.6 3.9"/>
+          <circle cx="12" cy="17.3" r=".6" fill="currentColor"/>
+        </svg>
+      </button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReviewBanner" class="law-banner" role="status" hidden></div>
+
+    <nav class="mobile-tabs" role="tablist" aria-label="View">
+      <button id="mobTabInputs" class="mob-tab is-active" type="button" role="tab" aria-selected="true" data-text="mobTabInputs">Inputs</button>
+      <button id="mobTabResult" class="mob-tab" type="button" role="tab" aria-selected="false" data-text="mobTabResult">Result &amp; A4</button>
+    </nav>
+
+    <div id="mobStickyBar" class="mobile-sticky-bar" aria-live="polite">
+      <div class="mob-sticky-info">
+        <span class="mob-sticky-label" data-text="mobStickyLabel">Est. PTU</span>
+        <strong id="mobStickyVal" class="num" dir="ltr">$0.00</strong>
+      </div>
+      <button id="mobViewResultBtn" class="soft-btn" type="button" data-text="mobViewResult">Details →</button>
+    </div>
+
+    <div id="workspace" class="workspace" data-mobile-tab="inputs">
+      <section class="input-col" aria-label="PTU inputs">
+        <div class="seg-control" role="tablist" aria-label="Calculator mode">
+          <button id="modeIndividualBtn" class="seg-btn is-active" type="button" role="tab" aria-selected="true" data-text="modeIndividual">Individual PTU</button>
+          <button id="modeRosterBtn" class="seg-btn" type="button" role="tab" aria-selected="false" data-text="modeRoster">Company Split</button>
+        </div>
+
+        <section id="poolCard" class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-text="poolCardTitle">1. Company PTU Pool &amp; Reference</h2>
+          </div>
+
+          <div class="pill-switch" role="group" aria-label="Pool input mode">
+            <button id="poolModePtu" class="pill-btn is-active" type="button" aria-pressed="true" data-text="poolModePtu">10% PTU Pool</button>
+            <button id="poolModeProfit" class="pill-btn" type="button" aria-pressed="false" data-text="poolModeProfit">Taxable Profit (×10%)</button>
+          </div>
+
+          <div class="field-grid">
+            <label class="field">
+              <span id="poolAmountLabel" class="label" data-text="poolAmountLabelPtu">Distributable PTU (10% of taxable profit, MXN)</span>
+              <input id="poolAmountInput" class="text-input num-input" type="number" inputmode="decimal" min="0" step="1000" size="1" dir="ltr">
+            </label>
+            <p id="poolComputedHint" class="hint-note num"></p>
+          </div>
+
+          <div id="companyTotalsWrap" class="grid-2">
+            <label class="field">
+              <span class="label" data-text="companyDaysLabel">Total days worked</span>
+              <input id="companyDaysInput" class="text-input num-input" type="number" inputmode="numeric" min="0" step="1" size="1" dir="ltr">
+            </label>
+            <label class="field">
+              <span class="label" data-text="companyWagesLabel">Total annual base wages (MXN)</span>
+              <input id="companyWagesInput" class="text-input num-input" type="number" inputmode="decimal" min="0" step="1000" size="1" dir="ltr">
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="label" data-text="umaYearLabel">UMA year (LISR Art. 93 XIV)</span>
+            <select id="umaYearSelect" class="text-input">
+              <option value="2026" data-text="umaOpt2026">2026 UMA ($117.31/day · 15 UMA = $1,759.65)</option>
+              <option value="2025" data-text="umaOpt2025">2025 UMA ($113.14/day · 15 UMA = $1,697.10)</option>
+            </select>
+          </label>
+        </section>
+
+        <section id="indCard" class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-text="empCardTitle">2. Your Employee Data</h2>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">
+              <span class="label" data-text="empDaysLabel">Your days worked (0–366)</span>
+              <input id="empDaysInput" class="text-input num-input" type="number" inputmode="numeric" min="0" max="366" step="1" size="1" dir="ltr">
+            </label>
+            <label class="field">
+              <span class="label" data-text="empWagesLabel">Your annual base wages (MXN)</span>
+              <input id="empWagesInput" class="text-input num-input" type="number" inputmode="decimal" min="0" step="500" size="1" dir="ltr">
+            </label>
+            <label class="field">
+              <span class="label" data-text="empMonthlyLabel">Your current monthly salary (MXN)</span>
+              <input id="empMonthlyInput" class="text-input num-input" type="number" inputmode="decimal" min="0" step="500" size="1" dir="ltr">
+            </label>
+            <label class="field">
+              <span class="label" data-text="empAvgLabel">3-year PTU average (optional, MXN)</span>
+              <input id="empAvgInput" class="text-input num-input" type="number" inputmode="decimal" min="0" step="500" size="1" dir="ltr">
+            </label>
+          </div>
+
+          <details id="indExceptions" class="exceptions-box">
+            <summary data-text="advSummary">Statutory Exceptions (Art. 127 II &amp; III LFT)</summary>
+            <div class="exceptions-body">
+              <label class="check-row">
+                <input id="indTrustCheck" type="checkbox">
+                <span data-text="trustToggle">Trust employee wage cap (Art. 127 II: max unionized + 20%)</span>
+              </label>
+              <label id="indHighestBaseWrap" class="field" hidden>
+                <span class="label" data-text="highestBaseLabel">Highest base/unionized annual wage (MXN)</span>
+                <input id="indHighestBaseInput" class="text-input num-input" type="number" inputmode="decimal" min="0" step="1000" size="1" dir="ltr">
+              </label>
+              <label class="check-row">
+                <input id="indOneMonthCheck" type="checkbox">
+                <span data-text="oneMonthToggle">Personal-service firm cap (Art. 127 III: 1 month salary)</span>
+              </label>
+            </div>
+          </details>
+        </section>
+
+        <section id="rosterCard" class="card" hidden>
+          <div class="card-head">
+            <h2 class="card-title" data-text="rosterCardTitle">2. Eligible Employees Roster</h2>
+            <span id="rosterMeta" class="meta-pill num" dir="ltr">0</span>
+          </div>
+
+          <form id="addEmpForm" class="roster-add-form" novalidate>
+            <div class="roster-add-top">
+              <input id="newEmpName" class="text-input" type="text" maxlength="32" size="1" autocomplete="off" placeholder="Employee name" data-ph="empNamePh">
+              <label class="trust-inline">
+                <input id="newEmpTrust" type="checkbox">
+                <span data-text="empTrustShort">Trust</span>
+              </label>
+              <button id="addEmpBtn" class="soft-btn accent-outline" type="submit" data-text="addEmpBtn">Add</button>
+            </div>
+            <div class="roster-add-nums">
+              <label class="field">
+                <span class="label" data-text="empDaysPh">Days</span>
+                <input id="newEmpDays" class="text-input num-input" type="number" inputmode="numeric" min="0" max="366" step="1" size="1" placeholder="365" dir="ltr">
+              </label>
+              <label class="field">
+                <span class="label" data-text="empAnnualPh">Annual wage</span>
+                <input id="newEmpWage" class="text-input num-input" type="number" inputmode="decimal" min="0" step="500" size="1" placeholder="240000" dir="ltr">
+              </label>
+              <label class="field">
+                <span class="label" data-text="empMonthlyPh">Monthly sal.</span>
+                <input id="newEmpMonthly" class="text-input num-input" type="number" inputmode="decimal" min="0" step="500" size="1" placeholder="20000" dir="ltr">
+              </label>
+              <label class="field">
+                <span class="label" data-text="empAvgPh">3-yr avg</span>
+                <input id="newEmpAvg" class="text-input num-input" type="number" inputmode="decimal" min="0" step="500" size="1" placeholder="0" dir="ltr">
+              </label>
+            </div>
+          </form>
+
+          <p id="rosterEmpty" class="empty-hint" data-text="rosterEmpty" hidden></p>
+          <div id="rosterList" class="roster-list"></div>
+
+          <details id="rosterExceptions" class="exceptions-box">
+            <summary data-text="advSummary">Statutory Exceptions (Art. 127 II &amp; III LFT)</summary>
+            <div class="exceptions-body">
+              <label class="check-row">
+                <input id="rosterTrustCheck" type="checkbox">
+                <span data-text="trustToggle">Trust employee wage cap (Art. 127 II: max unionized + 20%)</span>
+              </label>
+              <label class="check-row">
+                <input id="rosterOneMonthCheck" type="checkbox">
+                <span data-text="oneMonthToggle">Personal-service firm cap (Art. 127 III: 1 month salary)</span>
+              </label>
+            </div>
+          </details>
+        </section>
+
+        <div class="input-actions">
+          <button id="loadSampleBtn" class="soft-btn" type="button" data-text="loadSample">Load Sample</button>
+          <button id="resetBtn" class="ghost-btn" type="button" data-text="reset">Reset</button>
+        </div>
+      </section>
+
+      <aside id="resultCol" class="result-col" aria-label="PTU result">
+        <div class="print-only-head">
+          <h2 data-text="printHeaderTitle">PTU Profit Sharing Statement (Mexico · Art. 117–131 LFT)</h2>
+          <p class="print-meta" data-text="printMetaGenerated">Generated locally · Offline reference</p>
+        </div>
+
+        <section class="card hero-card" aria-live="polite">
+          <div class="hero-head">
+            <span id="heroLabel" class="label" data-text="heroLabelInd">Final Employee PTU (Pre-ISR)</span>
+            <span id="statusPill" class="status-pill">2021 Cap Applied</span>
+          </div>
+          <div class="hero-metric">
+            <output id="heroOutput" dir="ltr">$0.00</output>
+          </div>
+
+          <p id="mismatchWarn" class="warn-note" hidden></p>
+          <p id="trustCapNote" class="info-note" hidden></p>
+
+          <div class="breakdown-grid">
+            <div class="bd-cell">
+              <span id="bdLabel1">50% Days share</span>
+              <strong id="bdVal1" class="num" dir="ltr">$0.00</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdLabel2">50% Wages share</span>
+              <strong id="bdVal2" class="num" dir="ltr">$0.00</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdLabel3">Uncapped total</span>
+              <strong id="bdVal3" class="num" dir="ltr">$0.00</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdLabel4">2021 Cap limit</span>
+              <strong id="bdVal4" class="num" dir="ltr">$0.00</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdLabel5">15 UMA exempt</span>
+              <strong id="bdVal5" class="num accent-text" dir="ltr">$0.00</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdLabel6">Taxable (PTU gravada)</span>
+              <strong id="bdVal6" class="num warn-text" dir="ltr">$0.00</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="card audit-card">
+          <div class="card-head">
+            <h2 class="card-title" data-text="breakdownTitle">Calculation &amp; Tax Audit</h2>
+          </div>
+
+          <div id="indAuditWrap" class="audit-list">
+            <div class="audit-row">
+              <span data-text="stepPool">Distributable pool (50% / 50%)</span>
+              <strong id="auditPoolVal" class="num" dir="ltr"></strong>
+            </div>
+            <div class="audit-row">
+              <span id="auditDaysLabel">Days factor</span>
+              <strong id="auditDaysVal" class="num" dir="ltr"></strong>
+            </div>
+            <div class="audit-row">
+              <span id="auditWagesLabel">Wages factor</span>
+              <strong id="auditWagesVal" class="num" dir="ltr"></strong>
+            </div>
+            <div class="audit-row">
+              <span id="auditCapLabel">Art. 127 VIII Cap</span>
+              <strong id="auditCapVal" class="num" dir="ltr"></strong>
+            </div>
+            <p id="auditIsrNote" class="audit-note"></p>
+            <p class="audit-note muted" data-text="stepDeadline"></p>
+          </div>
+
+          <div id="rosterTableWrap" class="table-wrap" hidden>
+            <table class="roster-table">
+              <thead>
+                <tr>
+                  <th data-text="colEmployee">Employee</th>
+                  <th class="num" data-text="colPtu5050">50/50 PTU</th>
+                  <th class="num" data-text="colCap">2021 Cap</th>
+                  <th class="num" data-text="colFinal">Final PTU</th>
+                  <th class="num" data-text="colTaxable">Taxable</th>
+                </tr>
+              </thead>
+              <tbody id="rosterTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="result-actions">
+          <button id="copySummaryBtn" class="btn-primary" type="button">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copySummary">Copy Summary</span>
+          </button>
+          <button id="exportCsvBtn" class="soft-btn" type="button" hidden>
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span data-text="exportCsv">Export CSV</span>
+          </button>
+          <button id="printBtn" class="soft-btn" type="button">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V4h12v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M8 14h8v6H8z"/></svg>
+            <span data-text="printA4">Print A4</span>
+          </button>
+        </div>
+
+        <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+      </aside>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Legal Basis</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
-    <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+
+    <div class="dialog-controls">
+      <label class="lang-row" for="language">
+        <span data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="share" type="button" data-text="share">Share this tool</button>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Mexico PTU Legal Basis (LFT &amp; LISR)</h3>
+      <p data-text="rulesPtuNote"></p>
+      <p data-text="rulesCapNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -68,15 +363,20 @@
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=mx-ptu-calc&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=mx-ptu-calc&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
 </body>
 </html>

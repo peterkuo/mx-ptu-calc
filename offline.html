@@ -1,120 +1,1339 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="MX">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="mx-ptu-calc — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Mexico PTU statutory profit-sharing calculator: 50% days worked + 50% base wages, 2021 Art. 127 VIII cap (max 3 months salary or 3-year average), and 15 UMA ISR tax exemption.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="mx-ptu-calc">
-  <meta property="og:description" content="mx-ptu-calc — a simple offline counter for phones, tablets and desktops.">
-  <title>mx-ptu-calc</title>
+  <meta property="og:title" content="MX PTU Profit Sharing">
+  <meta property="og:description" content="Calculate Mexico LFT PTU profit sharing (50% days + 50% wages), 2021 cap, and 15 UMA tax exemption offline.">
+  <title>MX PTU Profit Sharing</title>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
-[hidden] { display: none !important; }
-/* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --card: #ffffff;
+  --ink: #222d25;
+  --muted: #5a655d;
+  --accent: #1f5949;
+  --accent-soft: #e6efe9;
+  --warn: #8f5310;
+  --warn-soft: #fbf1de;
+  --danger: #9e3a2b;
+  --line: #e2dfd4;
+  --line-strong: #c9c4b5;
+  --soft: #ebe8dd;
+  --radius: 13px;
+  --tap-min: 44px;
+  --top-gap: 28px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+  :root { --top-gap: clamp(24px, 3.2svh, 40px); }
 }
+
 @media (max-width: 600px) {
-  :root { --top-gap: 12px }
+  :root { --top-gap: 12px; }
 }
+
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 24px; }
 }
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto; user-select:text; -webkit-user-select:text; pointer-events:auto; white-space:nowrap }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:min(7.4rem,100%); max-width:100%; white-space:nowrap }
-.lang-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:.75rem }
-.lang-row label { font-weight:600; flex:0 0 auto }
-.lang-row #language { flex:1 1 auto; min-width:min(7.4rem,100%); max-width:100% }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#share { display:block; width:100%; margin-top:.75rem; background:var(--line,#e5e5dc); overflow-wrap:anywhere }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-.footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:.25rem }
-.footer-links a { min-height:44px; display:inline-flex; align-items:center }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
 
-#update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+* { box-sizing: border-box; }
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
-#toast { display:none; position:fixed; inset:max(14px,env(safe-area-inset-top,0px)) auto auto 50%; transform:translateX(-50%); margin:0; padding:10px 16px; border:0; border-radius:999px; background:var(--ink); color:var(--surface); font-size:.94rem; max-width:min(92vw,24rem); text-align:center; box-shadow:0 6px 20px #0003; pointer-events:none; opacity:0; transition:opacity .18s ease }
-#toast:popover-open, #toast.show { display:block; opacity:1 }
+/* R105 + R161: Scope [hidden] override to screen so @media print can always render full A4 report. */
+@media screen {
+  [hidden] { display: none !important; }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(20px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.shell {
+  width: min(100%, 70rem);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  user-select: text;
+  white-space: nowrap;
+}
+
+.beta-tag, .byline {
+  font-size: 0.8rem;
+  color: var(--muted);
+  opacity: 0.88;
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.icon-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  flex: none;
+}
+
+.icon-btn:active { filter: brightness(0.94); }
+
+.law-banner {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--warn-soft);
+  border: 1px solid #e6cfa0;
+  color: var(--warn);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Mobile tabs & sticky summary bar (hidden on desktop >= 900px) */
+.mobile-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: var(--soft);
+  border-radius: var(--radius);
+}
+
+.mob-tab {
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 8px 10px;
+}
+
+.mob-tab.is-active {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 3px #0001;
+}
+
+.mobile-sticky-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.mob-sticky-info {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mob-sticky-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.mob-sticky-info strong {
+  font-size: 1.18rem;
+  color: var(--accent);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  min-width: 0;
+}
+
+.input-col, .result-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+@media screen and (max-width: 899px) {
+  .workspace[data-mobile-tab="inputs"] .result-col { display: none; }
+  .workspace[data-mobile-tab="result"] .input-col { display: none; }
+}
+
+@media (min-width: 900px) {
+  .mobile-tabs, .mobile-sticky-bar { display: none; }
+  .workspace {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    gap: 18px;
+  }
+  .result-col {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+  }
+}
+
+.seg-control {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: var(--soft);
+  border-radius: var(--radius);
+}
+
+.seg-btn {
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 8px 10px;
+}
+
+.seg-btn.is-active {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 3px #0001;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 13px 15px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+
+.hero-card {
+  background: var(--surface);
+  gap: 8px;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pill-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pill-btn {
+  min-height: var(--tap-min);
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pill-btn.is-active, .pill-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  .grid-2 { grid-template-columns: minmax(0, 1fr); }
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.text-input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap-min);
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.96rem;
+}
+
+.text-input:focus {
+  border-color: var(--accent);
+  background: var(--card);
+}
+
+.num-input {
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.hint-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.exceptions-box {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+
+.exceptions-box summary {
+  min-height: var(--tap-min);
+  display: flex;
+  align-items: center;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.exceptions-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.check-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  flex: none;
+}
+
+/* Roster Form & Rows */
+.roster-add-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+.roster-add-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.roster-add-nums {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .roster-add-nums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.trust-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  min-height: var(--tap-min);
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.trust-inline input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.roster-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+}
+
+.roster-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  min-width: 0;
+}
+
+.roster-item-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.roster-item-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.roster-item-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.roster-del-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.roster-del-btn:hover { color: var(--danger); border-color: var(--danger); }
+
+.empty-hint {
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.meta-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.input-actions, .result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.soft-btn, .btn-primary, .ghost-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.soft-btn {
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.accent-outline {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-primary {
+  flex: 1 1 10rem;
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+}
+
+.ghost-btn {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+}
+
+.btn-ico {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* Hero & Breakdown */
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.status-pill.is-capped {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+#heroOutput {
+  display: block;
+  font-size: clamp(1.95rem, 5.2vw, 2.65rem);
+  font-weight: 700;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.warn-note {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.info-note {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 4px;
+}
+
+@media (max-width: 560px) {
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.accent-text { color: var(--accent); }
+.warn-text { color: var(--warn); }
+
+/* Audit rows & Roster table */
+.audit-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.audit-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.84rem;
+}
+
+.audit-row span { color: var(--muted); min-width: 0; }
+.audit-row strong { text-align: end; white-space: nowrap; }
+
+.audit-note {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.audit-note.muted { color: var(--muted); }
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.roster-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.roster-table th, .roster-table td {
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.roster-table td:first-child {
+  white-space: normal;
+  min-width: 7.5rem;
+}
+
+.tbl-emp-name {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.tbl-emp-sub {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.roster-table th {
+  font-weight: 700;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.roster-table th.num, .roster-table td.num {
+  text-align: end;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.print-only-head {
+  display: none;
+}
+
+/* Help dialog & template rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop { background: #262d294d; }
+.dialog-head {
+  position: sticky;
+  top: -20px;
+  margin: -20px -20px 8px;
+  padding: 16px 20px 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+h2 { margin: 0; }
+h3 { margin: 1rem 0 0.25rem; font-size: 1rem; }
+p { margin-top: 0.25rem; }
+
+#close {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: 10px;
+  background: var(--soft);
+  cursor: pointer;
+  font-size: 1.25rem;
+}
+
+.dialog-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 0.75rem;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.lang-row span { font-weight: 600; flex: 0 0 auto; }
+
+#language {
+  flex: 1 1 auto;
+  min-width: min(8rem, 100%);
+  min-height: var(--tap-min);
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+#share {
+  width: 100%;
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: 10px;
+  background: var(--soft);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.help-section {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  min-height: var(--tap-min);
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--soft);
+  text-align: center;
+  text-decoration: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  border-top: 1px solid #d3d3c9;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  font-size: 0.92rem;
+}
+
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--soft);
+  margin-top: 12px;
+  cursor: pointer;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.94rem; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; border: 0; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+#toast {
+  position: fixed;
+  inset: calc(env(safe-area-inset-top, 0px) + 14px) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+#toast:not(:popover-open):not(.show) { display: none; }
+#toast:popover-open, #toast.show { display: inline-flex; opacity: 1; }
+#toast.has-action { pointer-events: auto; }
+#undoBtn[hidden] { display: none; }
+#undoBtn {
+  min-width: auto;
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* A4 formal printable PTU statement */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff; color: #111; padding: 0; }
+  .topbar, .mobile-tabs, .mobile-sticky-bar, .input-col, .result-actions, dialog, #toast { display: none !important; }
+  .workspace { display: block !important; }
+  .result-col {
+    display: flex !important;
+    position: static !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .print-only-head {
+    display: block;
+    border-bottom: 2px solid #222;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+  .print-only-head h2 { font-size: 1.15rem; margin: 0; }
+  .print-meta { margin: 2px 0 0; font-size: 0.8rem; color: #555; }
+  .card { break-inside: avoid; border-color: #bbb; background: #fff; }
+  #rosterTableWrap[hidden], #indAuditWrap[hidden] { display: none !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">mx-ptu-calc</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <h1 id="appTitle" class="app-title" data-text="appTitle">MX PTU Profit Sharing</h1>
+          <span class="region-badge" data-text="regionBadge">MX Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" class="icon-btn" type="button" aria-label="Help &amp; Legal Basis" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5"/>
+          <path d="M9.4 9.2a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.3-2.6 3.9"/>
+          <circle cx="12" cy="17.3" r=".6" fill="currentColor"/>
+        </svg>
+      </button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReviewBanner" class="law-banner" role="status" hidden></div>
+
+    <nav class="mobile-tabs" role="tablist" aria-label="View">
+      <button id="mobTabInputs" class="mob-tab is-active" type="button" role="tab" aria-selected="true" data-text="mobTabInputs">Inputs</button>
+      <button id="mobTabResult" class="mob-tab" type="button" role="tab" aria-selected="false" data-text="mobTabResult">Result &amp; A4</button>
+    </nav>
+
+    <div id="mobStickyBar" class="mobile-sticky-bar" aria-live="polite">
+      <div class="mob-sticky-info">
+        <span class="mob-sticky-label" data-text="mobStickyLabel">Est. PTU</span>
+        <strong id="mobStickyVal" class="num" dir="ltr">$0.00</strong>
+      </div>
+      <button id="mobViewResultBtn" class="soft-btn" type="button" data-text="mobViewResult">Details →</button>
+    </div>
+
+    <div id="workspace" class="workspace" data-mobile-tab="inputs">
+      <section class="input-col" aria-label="PTU inputs">
+        <div class="seg-control" role="tablist" aria-label="Calculator mode">
+          <button id="modeIndividualBtn" class="seg-btn is-active" type="button" role="tab" aria-selected="true" data-text="modeIndividual">Individual PTU</button>
+          <button id="modeRosterBtn" class="seg-btn" type="button" role="tab" aria-selected="false" data-text="modeRoster">Company Split</button>
+        </div>
+
+        <section id="poolCard" class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-text="poolCardTitle">1. Company PTU Pool &amp; Reference</h2>
+          </div>
+
+          <div class="pill-switch" role="group" aria-label="Pool input mode">
+            <button id="poolModePtu" class="pill-btn is-active" type="button" aria-pressed="true" data-text="poolModePtu">10% PTU Pool</button>
+            <button id="poolModeProfit" class="pill-btn" type="button" aria-pressed="false" data-text="poolModeProfit">Taxable Profit (×10%)</button>
+          </div>
+
+          <div class="field-grid">
+            <label class="field">
+              <span id="poolAmountLabel" class="label" data-text="poolAmountLabelPtu">Distributable PTU (10% of taxable profit, MXN)</span>
+              <input id="poolAmountInput" class="text-input num-input" type="number" inputmode="decimal" min="0" step="1000" size="1" dir="ltr">
+            </label>
+            <p id="poolComputedHint" class="hint-note num"></p>
+          </div>
+
+          <div id="companyTotalsWrap" class="grid-2">
+            <label class="field">
+              <span class="label" data-text="companyDaysLabel">Total days worked</span>
+              <input id="companyDaysInput" class="text-input num-input" type="number" inputmode="numeric" min="0" step="1" size="1" dir="ltr">
+            </label>
+            <label class="field">
+              <span class="label" data-text="companyWagesLabel">Total annual base wages (MXN)</span>
+              <input id="companyWagesInput" class="text-input num-input" type="number" inputmode="decimal" min="0" step="1000" size="1" dir="ltr">
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="label" data-text="umaYearLabel">UMA year (LISR Art. 93 XIV)</span>
+            <select id="umaYearSelect" class="text-input">
+              <option value="2026" data-text="umaOpt2026">2026 UMA ($117.31/day · 15 UMA = $1,759.65)</option>
+              <option value="2025" data-text="umaOpt2025">2025 UMA ($113.14/day · 15 UMA = $1,697.10)</option>
+            </select>
+          </label>
+        </section>
+
+        <section id="indCard" class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-text="empCardTitle">2. Your Employee Data</h2>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">
+              <span class="label" data-text="empDaysLabel">Your days worked (0–366)</span>
+              <input id="empDaysInput" class="text-input num-input" type="number" inputmode="numeric" min="0" max="366" step="1" size="1" dir="ltr">
+            </label>
+            <label class="field">
+              <span class="label" data-text="empWagesLabel">Your annual base wages (MXN)</span>
+              <input id="empWagesInput" class="text-input num-input" type="number" inputmode="decimal" min="0" step="500" size="1" dir="ltr">
+            </label>
+            <label class="field">
+              <span class="label" data-text="empMonthlyLabel">Your current monthly salary (MXN)</span>
+              <input id="empMonthlyInput" class="text-input num-input" type="number" inputmode="decimal" min="0" step="500" size="1" dir="ltr">
+            </label>
+            <label class="field">
+              <span class="label" data-text="empAvgLabel">3-year PTU average (optional, MXN)</span>
+              <input id="empAvgInput" class="text-input num-input" type="number" inputmode="decimal" min="0" step="500" size="1" dir="ltr">
+            </label>
+          </div>
+
+          <details id="indExceptions" class="exceptions-box">
+            <summary data-text="advSummary">Statutory Exceptions (Art. 127 II &amp; III LFT)</summary>
+            <div class="exceptions-body">
+              <label class="check-row">
+                <input id="indTrustCheck" type="checkbox">
+                <span data-text="trustToggle">Trust employee wage cap (Art. 127 II: max unionized + 20%)</span>
+              </label>
+              <label id="indHighestBaseWrap" class="field" hidden>
+                <span class="label" data-text="highestBaseLabel">Highest base/unionized annual wage (MXN)</span>
+                <input id="indHighestBaseInput" class="text-input num-input" type="number" inputmode="decimal" min="0" step="1000" size="1" dir="ltr">
+              </label>
+              <label class="check-row">
+                <input id="indOneMonthCheck" type="checkbox">
+                <span data-text="oneMonthToggle">Personal-service firm cap (Art. 127 III: 1 month salary)</span>
+              </label>
+            </div>
+          </details>
+        </section>
+
+        <section id="rosterCard" class="card" hidden>
+          <div class="card-head">
+            <h2 class="card-title" data-text="rosterCardTitle">2. Eligible Employees Roster</h2>
+            <span id="rosterMeta" class="meta-pill num" dir="ltr">0</span>
+          </div>
+
+          <form id="addEmpForm" class="roster-add-form" novalidate>
+            <div class="roster-add-top">
+              <input id="newEmpName" class="text-input" type="text" maxlength="32" size="1" autocomplete="off" placeholder="Employee name" data-ph="empNamePh">
+              <label class="trust-inline">
+                <input id="newEmpTrust" type="checkbox">
+                <span data-text="empTrustShort">Trust</span>
+              </label>
+              <button id="addEmpBtn" class="soft-btn accent-outline" type="submit" data-text="addEmpBtn">Add</button>
+            </div>
+            <div class="roster-add-nums">
+              <label class="field">
+                <span class="label" data-text="empDaysPh">Days</span>
+                <input id="newEmpDays" class="text-input num-input" type="number" inputmode="numeric" min="0" max="366" step="1" size="1" placeholder="365" dir="ltr">
+              </label>
+              <label class="field">
+                <span class="label" data-text="empAnnualPh">Annual wage</span>
+                <input id="newEmpWage" class="text-input num-input" type="number" inputmode="decimal" min="0" step="500" size="1" placeholder="240000" dir="ltr">
+              </label>
+              <label class="field">
+                <span class="label" data-text="empMonthlyPh">Monthly sal.</span>
+                <input id="newEmpMonthly" class="text-input num-input" type="number" inputmode="decimal" min="0" step="500" size="1" placeholder="20000" dir="ltr">
+              </label>
+              <label class="field">
+                <span class="label" data-text="empAvgPh">3-yr avg</span>
+                <input id="newEmpAvg" class="text-input num-input" type="number" inputmode="decimal" min="0" step="500" size="1" placeholder="0" dir="ltr">
+              </label>
+            </div>
+          </form>
+
+          <p id="rosterEmpty" class="empty-hint" data-text="rosterEmpty" hidden></p>
+          <div id="rosterList" class="roster-list"></div>
+
+          <details id="rosterExceptions" class="exceptions-box">
+            <summary data-text="advSummary">Statutory Exceptions (Art. 127 II &amp; III LFT)</summary>
+            <div class="exceptions-body">
+              <label class="check-row">
+                <input id="rosterTrustCheck" type="checkbox">
+                <span data-text="trustToggle">Trust employee wage cap (Art. 127 II: max unionized + 20%)</span>
+              </label>
+              <label class="check-row">
+                <input id="rosterOneMonthCheck" type="checkbox">
+                <span data-text="oneMonthToggle">Personal-service firm cap (Art. 127 III: 1 month salary)</span>
+              </label>
+            </div>
+          </details>
+        </section>
+
+        <div class="input-actions">
+          <button id="loadSampleBtn" class="soft-btn" type="button" data-text="loadSample">Load Sample</button>
+          <button id="resetBtn" class="ghost-btn" type="button" data-text="reset">Reset</button>
+        </div>
+      </section>
+
+      <aside id="resultCol" class="result-col" aria-label="PTU result">
+        <div class="print-only-head">
+          <h2 data-text="printHeaderTitle">PTU Profit Sharing Statement (Mexico · Art. 117–131 LFT)</h2>
+          <p class="print-meta" data-text="printMetaGenerated">Generated locally · Offline reference</p>
+        </div>
+
+        <section class="card hero-card" aria-live="polite">
+          <div class="hero-head">
+            <span id="heroLabel" class="label" data-text="heroLabelInd">Final Employee PTU (Pre-ISR)</span>
+            <span id="statusPill" class="status-pill">2021 Cap Applied</span>
+          </div>
+          <div class="hero-metric">
+            <output id="heroOutput" dir="ltr">$0.00</output>
+          </div>
+
+          <p id="mismatchWarn" class="warn-note" hidden></p>
+          <p id="trustCapNote" class="info-note" hidden></p>
+
+          <div class="breakdown-grid">
+            <div class="bd-cell">
+              <span id="bdLabel1">50% Days share</span>
+              <strong id="bdVal1" class="num" dir="ltr">$0.00</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdLabel2">50% Wages share</span>
+              <strong id="bdVal2" class="num" dir="ltr">$0.00</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdLabel3">Uncapped total</span>
+              <strong id="bdVal3" class="num" dir="ltr">$0.00</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdLabel4">2021 Cap limit</span>
+              <strong id="bdVal4" class="num" dir="ltr">$0.00</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdLabel5">15 UMA exempt</span>
+              <strong id="bdVal5" class="num accent-text" dir="ltr">$0.00</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdLabel6">Taxable (PTU gravada)</span>
+              <strong id="bdVal6" class="num warn-text" dir="ltr">$0.00</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="card audit-card">
+          <div class="card-head">
+            <h2 class="card-title" data-text="breakdownTitle">Calculation &amp; Tax Audit</h2>
+          </div>
+
+          <div id="indAuditWrap" class="audit-list">
+            <div class="audit-row">
+              <span data-text="stepPool">Distributable pool (50% / 50%)</span>
+              <strong id="auditPoolVal" class="num" dir="ltr"></strong>
+            </div>
+            <div class="audit-row">
+              <span id="auditDaysLabel">Days factor</span>
+              <strong id="auditDaysVal" class="num" dir="ltr"></strong>
+            </div>
+            <div class="audit-row">
+              <span id="auditWagesLabel">Wages factor</span>
+              <strong id="auditWagesVal" class="num" dir="ltr"></strong>
+            </div>
+            <div class="audit-row">
+              <span id="auditCapLabel">Art. 127 VIII Cap</span>
+              <strong id="auditCapVal" class="num" dir="ltr"></strong>
+            </div>
+            <p id="auditIsrNote" class="audit-note"></p>
+            <p class="audit-note muted" data-text="stepDeadline"></p>
+          </div>
+
+          <div id="rosterTableWrap" class="table-wrap" hidden>
+            <table class="roster-table">
+              <thead>
+                <tr>
+                  <th data-text="colEmployee">Employee</th>
+                  <th class="num" data-text="colPtu5050">50/50 PTU</th>
+                  <th class="num" data-text="colCap">2021 Cap</th>
+                  <th class="num" data-text="colFinal">Final PTU</th>
+                  <th class="num" data-text="colTaxable">Taxable</th>
+                </tr>
+              </thead>
+              <tbody id="rosterTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="result-actions">
+          <button id="copySummaryBtn" class="btn-primary" type="button">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copySummary">Copy Summary</span>
+          </button>
+          <button id="exportCsvBtn" class="soft-btn" type="button" hidden>
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span data-text="exportCsv">Export CSV</span>
+          </button>
+          <button id="printBtn" class="soft-btn" type="button">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V4h12v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M8 14h8v6H8z"/></svg>
+            <span data-text="printA4">Print A4</span>
+          </button>
+        </div>
+
+        <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+      </aside>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Legal Basis</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
-    <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+
+    <div class="dialog-controls">
+      <label class="lang-row" for="language">
+        <span data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="share" type="button" data-text="share">Share this tool</button>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Mexico PTU Legal Basis (LFT &amp; LISR)</h3>
+      <p data-text="rulesPtuNote"></p>
+      <p data-text="rulesCapNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
     <p data-text="fixedVersion"></p>
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=mx-ptu-calc&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=mx-ptu-calc&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
 Copyright (c) 2026 TaiOne
@@ -139,16 +1358,128 @@ SOFTWARE.</pre></details>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
 <script>
 const RELEASE = 'v001';
 </script>
 <script>
 'use strict';
 
+// (A)-class Mexico-specific app: UI supports Spanish (es) and English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const APP_LANGS = ['es', 'en'];
+
 const messages = {
   "en": {
     "name": "English",
+    "appTitle": "MX PTU Profit Sharing",
+    "regionBadge": "MX Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Legal Basis",
+    "close": "Close",
+    "share": "Share this tool",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "lawReviewWarn": "Notice: The {taxYear} UMA/PTU review date ({reviewDue}) has passed. Confirm the latest INEGI UMA and STPS rules before filing; calculation remains open for reference.",
+    "modeIndividual": "Individual PTU",
+    "modeRoster": "Company Split",
+    "mobTabInputs": "Inputs",
+    "mobTabResult": "Result & A4",
+    "mobStickyLabel": "Est. PTU",
+    "mobViewResult": "Details →",
+    "poolCardTitle": "1. Company PTU Pool & Reference",
+    "poolModeLabel": "Pool input",
+    "poolModePtu": "10% PTU Pool",
+    "poolModeProfit": "Taxable Profit (×10%)",
+    "poolAmountLabelPtu": "Distributable PTU (10% of taxable profit, MXN)",
+    "poolAmountLabelProfit": "Company taxable profit (Renta gravable, MXN)",
+    "poolComputedHint": "10% distributable PTU: {ptu} (50% days: {daysPool} · 50% wages: {wagesPool})",
+    "companyTotalsTitle": "Total eligible company totals (all workers)",
+    "companyDaysLabel": "Total days worked",
+    "companyWagesLabel": "Total annual base wages (MXN)",
+    "umaYearLabel": "UMA year (LISR Art. 93 XIV)",
+    "umaOpt2026": "2026 UMA ($117.31/d · 15 = $1,759.65)",
+    "umaOpt2025": "2025 UMA ($113.14/d · 15 = $1,697.10)",
+    "empCardTitle": "2. Your Employee Data",
+    "empDaysLabel": "Your days worked (0–366)",
+    "empWagesLabel": "Your annual base wages (MXN)",
+    "empMonthlyLabel": "Your current monthly salary (MXN)",
+    "empAvgLabel": "3-year PTU average (optional, MXN)",
+    "advSummary": "Statutory Exceptions (Art. 127 II & III LFT)",
+    "trustToggle": "Trust employee wage cap (Art. 127 II: max unionized + 20%)",
+    "highestBaseLabel": "Highest base/unionized annual wage (MXN)",
+    "oneMonthToggle": "Personal-service firm cap (Art. 127 III: 1 month salary)",
+    "rosterCardTitle": "2. Eligible Employees Roster",
+    "empNamePh": "Employee name",
+    "empDaysPh": "Days",
+    "empAnnualPh": "Annual wage",
+    "empMonthlyPh": "Monthly sal.",
+    "empAvgPh": "3-yr avg",
+    "empTrustShort": "Trust",
+    "addEmpBtn": "Add",
+    "empEmptyWarn": "Enter a name, days, or wage first.",
+    "empRemove": "Remove",
+    "rosterEmpty": "No employees in roster. Add an employee or load the sample.",
+    "rosterSummaryMeta": "{count} employees · {days} days · {wages}",
+    "loadSample": "Load Sample",
+    "reset": "Reset",
+    "sampleLoaded": "Realistic sample loaded.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "heroLabelInd": "Final Employee PTU (Pre-ISR)",
+    "heroLabelRoster": "Total Payable PTU (After Cap)",
+    "pillCapped": "2021 Cap Applied ({basis})",
+    "pillUncapped": "Uncapped · 50/50 LFT Split",
+    "pillNoCapSet": "Enter monthly salary for 2021 cap check",
+    "pillRoster": "{count} employees · Zero-centavo split",
+    "capBasisThreeMonths": "3 months salary",
+    "capBasisThreeYearAvg": "3-yr PTU avg",
+    "capBasisOneMonth": "1 month (Art. 127 III)",
+    "bdDays50": "50% Days share",
+    "bdWages50": "50% Wages share",
+    "bdCap2021": "2021 Cap limit",
+    "bdUncapped": "Uncapped total",
+    "bdExempt": "15 UMA exempt",
+    "bdTaxable": "Taxable (PTU gravada)",
+    "bdSaved": "Cap reduction",
+    "bdNotSet": "Not set",
+    "mismatchWarn": "Note: Employee input exceeds company totals; company totals were adjusted up to include this employee.",
+    "trustCapNote": "Art. 127 II applied: computable wage capped at {max} (base + 20%).",
+    "breakdownTitle": "Calculation & Tax Audit",
+    "stepPool": "Distributable pool (50% / 50%)",
+    "stepDaysFormula": "Days factor ({empDays} / {totalDays} days = {pct}%)",
+    "stepWagesFormula": "Wages factor ({empWage} / {totalWages} = {pct}%)",
+    "stepCapRule": "Art. 127 VIII Cap: max(3 mo salary {threeMo}, 3-yr avg {avg})",
+    "stepIsrNote": "Tax treatment (LISR Art. 93 XIV): First 15 UMA ({exemptLimit}) is ISR-exempt; remaining {taxable} is subject to employer ISR withholding (Art. 96 / Art. 174 RLISR).",
+    "stepDeadline": "Statutory payment deadline (Art. 122 LFT): May 30 (corporations) · June 29 (individuals).",
+    "colEmployee": "Employee",
+    "colDays": "Days",
+    "colWage": "Wage",
+    "colPtu5050": "50/50 PTU",
+    "colCap": "2021 Cap",
+    "colFinal": "Final PTU",
+    "colTaxable": "Taxable",
+    "copySummary": "Copy Summary",
+    "exportCsv": "Export CSV",
+    "printA4": "Print A4",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "csvExported": "CSV downloaded.",
+    "disclaimerShort": "Local estimate only (Mexico 2025–2026 LFT & 2026 INEGI UMA). Not official legal, labor, or tax advice — confirm with STPS, SAT, or your accountant.",
+    "printHeaderTitle": "PTU Profit Sharing Statement (Mexico · Art. 117–131 LFT)",
+    "printMetaGenerated": "Generated locally · Offline reference",
+    "rulesHeading": "Mexico PTU Legal Basis (LFT & LISR)",
+    "rulesPtuNote": "Under LFT Art. 117–125, companies distribute 10% of taxable profit (renta gravable) split into two equal 50% pools: 50% proportional to days worked by all eligible employees, and 50% proportional to base daily wages (cuota diaria) earned in the fiscal year.",
+    "rulesCapNote": "Under the 2021 reform (LFT Art. 127 fracc. VIII), each employee's PTU is capped at the greater of 3 months of current salary or the average PTU received over the past 3 years. Trust employees' computable wages are capped at the highest base/unionized wage + 20% (Art. 127 II). Under LISR Art. 93 fracc. XIV, PTU up to 15 daily UMA ($1,759.65 MXN in 2026; $1,697.10 in 2025) is exempt from ISR.",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built strictly for Mexico (MX) statutory PTU profit-sharing estimates. All calculations run 100% locally in your browser with zero uploads. Results are estimates for reference only and do not constitute official legal, labor, or tax advice. Verify final figures against official SAT tax returns, STPS guidelines, and payroll records.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
     "pastTitle": "Version history",
     "pastCurrent": "Current version",
     "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
@@ -158,10 +1489,6 @@ const messages = {
     "pastLoading": "Loading…",
     "pastEmpty": "No earlier versions available.",
     "pastUnavailable": "Connect to the internet and reopen version history to retry.",
-    "language": "Language",
-    "auto": "Automatic",
-    "help": "Help",
-    "close": "Close",
     "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
     "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
     "download": "Download offline HTML",
@@ -171,640 +1498,151 @@ const messages = {
     "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
     "feedback": "Report issue / suggestion / wish",
-    "moreApps": "More apps by TaiOne ↗",
-    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
-    "share": "Share",
-    "shareCopied": "Link copied.",
-    "shareFailed": "Unable to share or copy the link.",
-    "clear": "Clear",
     "checkUpdate": "Check for updates and install",
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
-  },
-  "zh-TW": {
-    "name": "繁體中文",
-    "pastTitle": "歷史版本",
-    "pastCurrent": "目前版本",
-    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
-    "openPast": "開啟",
-    "savePast": "下載",
-    "pastAll": "顯示全部版本",
-    "pastLoading": "載入中…",
-    "pastEmpty": "目前沒有可用的舊版。",
-    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
-    "language": "語言",
-    "auto": "自動偵測",
-    "help": "使用說明",
-    "close": "關閉",
-    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
-    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
-    "download": "下載離線版 HTML",
-    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
-    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
-    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
-    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
-    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
-    "feedback": "回報問題／建議／敲碗",
-    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
-    "share": "分享",
-    "shareCopied": "已複製連結。",
-    "shareFailed": "無法分享或複製連結。",
-    "clear": "清除",
-    "checkUpdate": "檢查更新並安裝",
-    "checking": "檢查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
-  },
-  "zh-CN": {
-    "name": "简体中文",
-    "pastTitle": "历史版本",
-    "pastCurrent": "当前版本",
-    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
-    "openPast": "打开",
-    "savePast": "下载",
-    "pastAll": "显示全部版本",
-    "pastLoading": "正在加载…",
-    "pastEmpty": "暂无可用的旧版。",
-    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
-    "language": "语言",
-    "auto": "自动检测",
-    "help": "使用说明",
-    "close": "关闭",
-    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
-    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
-    "download": "下载离线版 HTML",
-    "browserUpdates": "浏览器每次打开时自动检查并更新。",
-    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
-    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
-    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
-    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
-    "feedback": "反馈问题／建议／许愿",
-    "moreApps": "查看 TaiOne 的其他应用 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
-    "share": "分享",
-    "shareCopied": "已复制链接。",
-    "shareFailed": "无法分享或复制链接。",
-    "clear": "清除",
-    "checkUpdate": "检查更新并安装",
-    "checking": "检查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
-  },
-  "ja": {
-    "name": "日本語",
-    "pastTitle": "バージョン履歴",
-    "pastCurrent": "現在のバージョン",
-    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
-    "openPast": "開く",
-    "savePast": "ダウンロード",
-    "pastAll": "すべてのバージョンを表示",
-    "pastLoading": "読み込み中…",
-    "pastEmpty": "利用できる旧版はありません。",
-    "pastUnavailable": "接続を確認して履歴を開き直してください。",
-    "language": "言語",
-    "auto": "自動",
-    "help": "使い方",
-    "close": "閉じる",
-    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
-    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
-    "download": "オフライン版 HTML を保存",
-    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
-    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
-    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
-    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
-    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
-    "feedback": "不具合報告・ご提案・リクエスト",
-    "moreApps": "TaiOne の他のアプリを見る ↗",
-    "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）",
-    "share": "共有",
-    "shareCopied": "リンクをコピーしました。",
-    "shareFailed": "リンクを共有またはコピーできませんでした。",
-    "clear": "クリア",
-    "checkUpdate": "更新を確認してインストール",
-    "checking": "確認中…",
-    "latest": "最新のバージョンです。",
-    "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
-  },
-  "ko": {
-    "name": "한국어",
-    "pastTitle": "버전 기록",
-    "pastCurrent": "현재 버전",
-    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
-    "openPast": "열기",
-    "savePast": "다운로드",
-    "pastAll": "모든 버전 표시",
-    "pastLoading": "불러오는 중…",
-    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
-    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
-    "language": "언어",
-    "auto": "자동",
-    "help": "도움말",
-    "close": "닫기",
-    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
-    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
-    "download": "오프라인 HTML 다운로드",
-    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
-    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
-    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
-    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
-    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
-    "feedback": "문제 신고 / 제안 / 새 앱 요청",
-    "moreApps": "TaiOne의 다른 앱 보기 ↗",
-    "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열림)",
-    "share": "공유",
-    "shareCopied": "링크를 복사했습니다.",
-    "shareFailed": "링크를 공유하거나 복사할 수 없습니다.",
-    "clear": "초기화",
-    "checkUpdate": "업데이트 확인 및 설치",
-    "checking": "확인 중…",
-    "latest": "최신 버전입니다.",
-    "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryIndTemplate": "MX PTU Estimate ({umaYear} UMA)\nDistributable Pool (10%): {pool}\n50% Days Share: {daysShare}\n50% Wages Share: {wagesShare}\nUncapped PTU: {uncapped}\n2021 Cap Limit: {cap}\nFinal PTU (Pre-ISR): {final}\n15 UMA Exempt: {exempt}\nTaxable Excess: {taxable}",
+    "summaryRosterTemplate": "MX PTU Company Split ({count} employees · {umaYear} UMA)\nDistributable Pool (10%): {pool}\nUncapped Total: {uncapped}\nPayable PTU (After Cap): {final}\n15 UMA Exempt Total: {exempt}\nTaxable Excess Total: {taxable}"
   },
   "es": {
     "name": "Español",
+    "appTitle": "Calculadora PTU México",
+    "regionBadge": "Solo MX",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda y marco legal",
+    "close": "Cerrar",
+    "share": "Compartir herramienta",
+    "shareCopied": "Enlace copiado.",
+    "shareFailed": "No se pudo compartir o copiar el enlace.",
+    "lawReviewWarn": "Aviso: La fecha de revisión {taxYear} ({reviewDue}) ya venció. Verifica la UMA vigente del INEGI y los lineamientos de la STPS; el cálculo sigue abierto como referencia.",
+    "modeIndividual": "Mi PTU (Individual)",
+    "modeRoster": "Reparto Empresa",
+    "mobTabInputs": "Datos",
+    "mobTabResult": "Resultado y A4",
+    "mobStickyLabel": "PTU est.",
+    "mobViewResult": "Ver detalle →",
+    "poolCardTitle": "1. Fondo PTU de la empresa y UMA",
+    "poolModeLabel": "Base de cálculo",
+    "poolModePtu": "PTU a repartir (10%)",
+    "poolModeProfit": "Utilidad fiscal (×10%)",
+    "poolAmountLabelPtu": "PTU por repartir (10% de utilidad fiscal, MXN)",
+    "poolAmountLabelProfit": "Renta gravable anual de la empresa (MXN)",
+    "poolComputedHint": "PTU 10%: {ptu} (50% días: {daysPool} · 50% salarios: {wagesPool})",
+    "companyTotalsTitle": "Totales acumulados de empleados elegibles",
+    "companyDaysLabel": "Total de días laborados (plantilla)",
+    "companyWagesLabel": "Total de salarios anuales base (MXN)",
+    "umaYearLabel": "Valor UMA (LISR Art. 93 XIV)",
+    "umaOpt2026": "UMA 2026 ($117.31/d · 15 = $1,759.65)",
+    "umaOpt2025": "UMA 2025 ($113.14/d · 15 = $1,697.10)",
+    "empCardTitle": "2. Tus datos laborales",
+    "empDaysLabel": "Tus días laborados (0–366)",
+    "empWagesLabel": "Tu salario anual base (cuota diaria, MXN)",
+    "empMonthlyLabel": "Tu salario mensual actual (MXN)",
+    "empAvgLabel": "Promedio PTU últimos 3 años (opcional, MXN)",
+    "advSummary": "Excepciones de ley (Art. 127 II y III LFT)",
+    "trustToggle": "Empleado de confianza (Art. 127 II: tope sindicalizado + 20%)",
+    "highestBaseLabel": "Salario anual del sindicalizado/planta más alto (MXN)",
+    "oneMonthToggle": "Ingresos exclusivos del trabajo (Art. 127 III: tope 1 mes)",
+    "rosterCardTitle": "2. Plantilla de empleados elegibles",
+    "empNamePh": "Nombre del trabajador",
+    "empDaysPh": "Días",
+    "empAnnualPh": "Salario anual",
+    "empMonthlyPh": "Sal. mensual",
+    "empAvgPh": "Prom. 3 años",
+    "empTrustShort": "Conf.",
+    "addEmpBtn": "Agregar",
+    "empEmptyWarn": "Ingresa al menos un nombre, días o salario.",
+    "empRemove": "Quitar",
+    "rosterEmpty": "Sin trabajadores en la plantilla. Agrega uno o carga el ejemplo.",
+    "rosterSummaryMeta": "{count} empleados · {days} días · {wages}",
+    "loadSample": "Cargar ejemplo",
+    "reset": "Reiniciar",
+    "sampleLoaded": "Ejemplo cargado.",
+    "resetDone": "Datos reiniciados.",
+    "undo": "Deshacer",
+    "heroLabelInd": "PTU final estimada (antes de ISR)",
+    "heroLabelRoster": "Total PTU a pagar (con tope)",
+    "pillCapped": "Tope 2021 aplicado ({basis})",
+    "pillUncapped": "Sin tope · Reparto 50/50 LFT",
+    "pillNoCapSet": "Ingresa salario mensual para verificar tope 2021",
+    "pillRoster": "{count} empleados · Reparto exacto",
+    "capBasisThreeMonths": "3 meses de salario",
+    "capBasisThreeYearAvg": "Promedio 3 años",
+    "capBasisOneMonth": "1 mes (Art. 127 III)",
+    "bdDays50": "50% por días",
+    "bdWages50": "50% por salarios",
+    "bdCap2021": "Tope 2021",
+    "bdUncapped": "PTU sin tope",
+    "bdExempt": "Exento (15 UMA)",
+    "bdTaxable": "PTU gravada",
+    "bdSaved": "Excedente topado",
+    "bdNotSet": "Sin definir",
+    "mismatchWarn": "Nota: Tus datos superan el total de la empresa; se ajustó el total al mínimo consistente.",
+    "trustCapNote": "Art. 127 II aplicado: salario computable topado en {max} (base + 20%).",
+    "breakdownTitle": "Desglose de cálculo y tratamiento fiscal",
+    "stepPool": "Fondo repartible (50% / 50%)",
+    "stepDaysFormula": "Factor días ({empDays} / {totalDays} días = {pct}%)",
+    "stepWagesFormula": "Factor salarios ({empWage} / {totalWages} = {pct}%)",
+    "stepCapRule": "Tope Art. 127 VIII: mayor entre 3 meses ({threeMo}) y promedio 3 años ({avg})",
+    "stepIsrNote": "ISR (LISR Art. 93 XIV): Hasta 15 UMA ({exemptLimit}) está exento; el excedente gravado ({taxable}) lleva retención de ISR (Art. 96 LISR / Art. 174 RLISR).",
+    "stepDeadline": "Fecha límite legal (Art. 122 LFT): 30 de mayo (personas morales) · 29 de junio (personas físicas).",
+    "colEmployee": "Trabajador",
+    "colDays": "Días",
+    "colWage": "Salario base",
+    "colPtu5050": "PTU 50/50",
+    "colCap": "Tope 2021",
+    "colFinal": "PTU final",
+    "colTaxable": "Gravada",
+    "copySummary": "Copiar resumen",
+    "exportCsv": "Exportar CSV",
+    "printA4": "Imprimir A4",
+    "copied": "Resumen copiado al portapapeles.",
+    "copyFallback": "No se pudo copiar. Selecciona y copia manualmente.",
+    "csvExported": "CSV descargado.",
+    "disclaimerShort": "Cálculo estimado local (LFT 2025–2026 y UMA INEGI 2026). No constituye asesoría legal, laboral ni fiscal oficial; confirma con STPS, SAT o tu contador.",
+    "printHeaderTitle": "Cédula de Reparto de Utilidades PTU (México · Art. 117–131 LFT)",
+    "printMetaGenerated": "Generado localmente · Referencia sin conexión",
+    "rulesHeading": "Marco legal en México (LFT y LISR)",
+    "rulesPtuNote": "Conforme a los artículos 117–125 de la LFT, se reparte el 10% de la utilidad fiscal (renta gravable) en dos partes iguales: 50% en proporción a los días trabajados por cada empleado y 50% en proporción al monto de los salarios devengados (cuota diaria) durante el año.",
+    "rulesCapNote": "Con la reforma de 2021 (Art. 127 fracc. VIII LFT), el monto de la PTU tiene como límite máximo tres meses del salario del trabajador o el promedio de la participación recibida en los últimos tres años, aplicando el monto que resulte más favorable. Para empleados de confianza (Art. 127 II), el salario base se topa al del trabajador sindicalizado/de planta de más alto salario + 20%. Conforme al Art. 93 XIV de la LISR, la PTU está exenta hasta por 15 UMA diarias ($1,759.65 MXN en 2026; $1,697.10 en 2025).",
+    "regionHeading": "Ámbito de aplicación y descargo",
+    "regionNotice": "Diseñada exclusivamente para estimar el reparto de utilidades (PTU) en México (MX). Todo se calcula localmente en tu navegador sin enviar datos a ningún servidor. Es una herramienta de referencia y no sustituye asesoría laboral, contable o fiscal oficial.",
+    "moreApps": "Más aplicaciones de TaiOne ↗",
+    "moreAppsAria": "Más aplicaciones de TaiOne (se abre en una pestaña nueva)",
     "pastTitle": "Historial de versiones",
     "pastCurrent": "Versión actual",
-    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "pastHint": "Abre una versión fija en una pestaña nueva con ajustes separados o descarga su archivo HTML. Tu app actual no cambia.",
     "openPast": "Abrir",
     "savePast": "Descargar",
-    "pastAll": "Ver todas las versiones",
+    "pastAll": "Mostrar todas las versiones",
     "pastLoading": "Cargando…",
     "pastEmpty": "No hay versiones anteriores disponibles.",
-    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ayuda",
-    "close": "Cerrar",
-    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
-    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "pastUnavailable": "Conéctate a internet y vuelve a abrir el historial para reintentar.",
+    "installApple": "En Safari, pulsa Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮ y elige Instalar o Añadir a pantalla de inicio. Sigue las indicaciones.",
     "download": "Descargar HTML sin conexión",
-    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
-    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
-    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
-    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
-    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
-    "feedback": "Reportar problema / sugerencia / idea",
-    "moreApps": "Más apps de TaiOne ↗",
-    "moreAppsAria": "Más apps de TaiOne (se abre en una nueva pestaña)",
-    "share": "Compartir",
-    "shareCopied": "Enlace copiado.",
-    "shareFailed": "No se pudo compartir ni copiar el enlace.",
-    "clear": "Borrar",
+    "browserUpdates": "Tu navegador busca actualizaciones al abrir esta página.",
+    "updates": "Para actualizar esta app instalada, pulsa «Buscar e instalar actualizaciones». La nueva versión se aplicará la próxima vez que la abras.",
+    "downloadHelp": "Guarda la versión actual como archivo HTML sin conexión. Esto no actualiza la app instalada.",
+    "fixedVersion": "El archivo HTML nunca se actualiza solo, ni con conexión. Descárgalo de nuevo para obtener una versión más reciente.",
+    "author": "TaiOne suena como Taiwán. Si estas pequeñas herramientas te facilitan el día, espero que acerquen un poco a Taiwán a tu corazón.",
+    "feedback": "Reportar error / sugerencia / idea",
     "checkUpdate": "Buscar e instalar actualizaciones",
     "checking": "Buscando…",
-    "latest": "Ya tienes la última versión.",
-    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
-  },
-  "pt": {
-    "name": "Português",
-    "pastTitle": "Histórico de versões",
-    "pastCurrent": "Versão atual",
-    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
-    "openPast": "Abrir",
-    "savePast": "Baixar",
-    "pastAll": "Ver todas as versões",
-    "pastLoading": "Carregando…",
-    "pastEmpty": "Não há versões anteriores disponíveis.",
-    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ajuda",
-    "close": "Fechar",
-    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
-    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
-    "download": "Baixar HTML para uso offline",
-    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
-    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
-    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
-    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
-    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
-    "feedback": "Relatar problema / sugestão / ideia",
-    "moreApps": "Mais apps de TaiOne ↗",
-    "moreAppsAria": "Mais apps de TaiOne (abre em uma nova aba)",
-    "share": "Compartilhar",
-    "shareCopied": "Link copiado.",
-    "shareFailed": "Não foi possível compartilhar ou copiar o link.",
-    "clear": "Limpar",
-    "checkUpdate": "Verificar e instalar atualizações",
-    "checking": "Verificando…",
-    "latest": "Você já tem a versão mais recente.",
-    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
-  },
-  "fr": {
-    "name": "Français",
-    "pastTitle": "Historique des versions",
-    "pastCurrent": "Version actuelle",
-    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
-    "openPast": "Ouvrir",
-    "savePast": "Télécharger",
-    "pastAll": "Voir toutes les versions",
-    "pastLoading": "Chargement…",
-    "pastEmpty": "Aucune version antérieure disponible.",
-    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
-    "language": "Langue",
-    "auto": "Automatique",
-    "help": "Aide",
-    "close": "Fermer",
-    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
-    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
-    "download": "Télécharger le fichier HTML hors ligne",
-    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
-    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
-    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
-    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
-    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
-    "feedback": "Signaler un bug / suggestion / idée",
-    "moreApps": "Plus d’apps de TaiOne ↗",
-    "moreAppsAria": "Plus d’apps de TaiOne (s’ouvre dans un nouvel onglet)",
-    "share": "Partager",
-    "shareCopied": "Lien copié.",
-    "shareFailed": "Impossible de partager ou de copier le lien.",
-    "clear": "Effacer",
-    "checkUpdate": "Rechercher et installer les mises à jour",
-    "checking": "Vérification…",
-    "latest": "La version est à jour.",
-    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
-  },
-  "de": {
-    "name": "Deutsch",
-    "pastTitle": "Versionsverlauf",
-    "pastCurrent": "Aktuelle Version",
-    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
-    "openPast": "Öffnen",
-    "savePast": "Herunterladen",
-    "pastAll": "Alle Versionen anzeigen",
-    "pastLoading": "Wird geladen…",
-    "pastEmpty": "Keine älteren Versionen verfügbar.",
-    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
-    "language": "Sprache",
-    "auto": "Automatisch",
-    "help": "Hilfe",
-    "close": "Schließen",
-    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
-    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
-    "download": "HTML für die Offline-Nutzung laden",
-    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
-    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
-    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
-    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
-    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
-    "feedback": "Problem melden / Vorschlag / Wunsch",
-    "moreApps": "Weitere Apps von TaiOne ↗",
-    "moreAppsAria": "Weitere Apps von TaiOne (öffnet in einem neuen Tab)",
-    "share": "Teilen",
-    "shareCopied": "Link kopiert.",
-    "shareFailed": "Link konnte nicht geteilt oder kopiert werden.",
-    "clear": "Löschen",
-    "checkUpdate": "Updates suchen und installieren",
-    "checking": "Suche läuft…",
-    "latest": "Die Version ist aktuell.",
-    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
-  },
-  "it": {
-    "name": "Italiano",
-    "pastTitle": "Cronologia versioni",
-    "pastCurrent": "Versione attuale",
-    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
-    "openPast": "Apri",
-    "savePast": "Scarica",
-    "pastAll": "Mostra tutte le versioni",
-    "pastLoading": "Caricamento…",
-    "pastEmpty": "Nessuna versione precedente disponibile.",
-    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
-    "language": "Lingua",
-    "auto": "Automatica",
-    "help": "Guida",
-    "close": "Chiudi",
-    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
-    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
-    "download": "Scarica HTML per l’uso offline",
-    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
-    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
-    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
-    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
-    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
-    "feedback": "Segnala problema / suggerimento / idea",
-    "moreApps": "Altre app di TaiOne ↗",
-    "moreAppsAria": "Altre app di TaiOne (si apre in una nuova scheda)",
-    "share": "Condividi",
-    "shareCopied": "Link copiato.",
-    "shareFailed": "Impossibile condividere o copiare il link.",
-    "clear": "Azzera",
-    "checkUpdate": "Cerca e installa aggiornamenti",
-    "checking": "Verifica in corso…",
-    "latest": "Hai già la versione più recente.",
-    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
-  },
-  "ru": {
-    "name": "Русский",
-    "pastTitle": "История версий",
-    "pastCurrent": "Текущая версия",
-    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
-    "openPast": "Открыть",
-    "savePast": "Скачать",
-    "pastAll": "Все версии",
-    "pastLoading": "Загрузка…",
-    "pastEmpty": "Нет доступных предыдущих версий.",
-    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
-    "language": "Язык",
-    "auto": "Автоматически",
-    "help": "Справка",
-    "close": "Закрыть",
-    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
-    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
-    "download": "Скачать HTML для работы офлайн",
-    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
-    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
-    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
-    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
-    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
-    "feedback": "Сообщить о проблеме / идея / пожелание",
-    "moreApps": "Другие приложения TaiOne ↗",
-    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)",
-    "share": "Поделиться",
-    "shareCopied": "Ссылка скопирована.",
-    "shareFailed": "Не удалось поделиться или скопировать ссылку.",
-    "clear": "Сброс",
-    "checkUpdate": "Проверить и установить обновления",
-    "checking": "Проверка…",
-    "latest": "У вас последняя версия.",
-    "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
-  },
-  "tr": {
-    "name": "Türkçe",
-    "pastTitle": "Sürüm geçmişi",
-    "pastCurrent": "Geçerli sürüm",
-    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
-    "openPast": "Aç",
-    "savePast": "İndir",
-    "pastAll": "Tüm sürümleri göster",
-    "pastLoading": "Yükleniyor…",
-    "pastEmpty": "Önceki sürüm yok.",
-    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
-    "language": "Dil",
-    "auto": "Otomatik",
-    "help": "Yardım",
-    "close": "Kapat",
-    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
-    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
-    "download": "Çevrimdışı HTML dosyasını indir",
-    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
-    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
-    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
-    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
-    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
-    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
-    "moreApps": "TaiOne’un diğer uygulamaları ↗",
-    "moreAppsAria": "TaiOne’un diğer uygulamaları (yeni sekmede açılır)",
-    "share": "Paylaş",
-    "shareCopied": "Bağlantı kopyalandı.",
-    "shareFailed": "Bağlantı paylaşılamadı veya kopyalanamadı.",
-    "clear": "Sıfırla",
-    "checkUpdate": "Güncellemeleri denetle ve yükle",
-    "checking": "Kontrol ediliyor…",
-    "latest": "Sürüm güncel.",
-    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
-  },
-  "ar": {
-    "name": "العربية",
-    "pastTitle": "سجل الإصدارات",
-    "pastCurrent": "الإصدار الحالي",
-    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
-    "openPast": "فتح",
-    "savePast": "تنزيل",
-    "pastAll": "عرض كل الإصدارات",
-    "pastLoading": "جارٍ التحميل…",
-    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
-    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
-    "language": "اللغة",
-    "auto": "تلقائي",
-    "help": "المساعدة",
-    "close": "إغلاق",
-    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
-    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
-    "download": "تنزيل ملف HTML للعمل دون اتصال",
-    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
-    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
-    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
-    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
-    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
-    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
-    "moreApps": "المزيد من تطبيقات TaiOne ↗",
-    "moreAppsAria": "المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)",
-    "share": "مشاركة",
-    "shareCopied": "تم نسخ الرابط.",
-    "shareFailed": "تعذّرت مشاركة الرابط أو نسخه.",
-    "clear": "مسح",
-    "checkUpdate": "التحقق من التحديثات وتثبيتها",
-    "checking": "جارٍ التحقّق…",
-    "latest": "لديك أحدث إصدار.",
-    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
-  },
-  "hi": {
-    "name": "हिन्दी",
-    "pastTitle": "संस्करण इतिहास",
-    "pastCurrent": "मौजूदा संस्करण",
-    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
-    "openPast": "खोलें",
-    "savePast": "डाउनलोड करें",
-    "pastAll": "सभी संस्करण दिखाएँ",
-    "pastLoading": "लोड हो रहा है…",
-    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
-    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
-    "language": "भाषा",
-    "auto": "स्वचालित",
-    "help": "सहायता",
-    "close": "बंद करें",
-    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
-    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
-    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
-    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
-    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
-    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
-    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
-    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
-    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
-    "moreApps": "TaiOne के अन्य ऐप ↗",
-    "moreAppsAria": "TaiOne के अन्य ऐप (नए टैब में खुलेगा)",
-    "share": "शेयर करें",
-    "shareCopied": "लिंक कॉपी किया गया।",
-    "shareFailed": "लिंक शेयर या कॉपी नहीं किया जा सका।",
-    "clear": "रीसेट",
-    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
-    "checking": "जाँच जारी है…",
-    "latest": "आपके पास नवीनतम संस्करण है।",
-    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
-  },
-  "bn": {
-    "name": "বাংলা",
-    "pastTitle": "সংস্করণের ইতিহাস",
-    "pastCurrent": "বর্তমান সংস্করণ",
-    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
-    "openPast": "খুলুন",
-    "savePast": "ডাউনলোড",
-    "pastAll": "সব সংস্করণ দেখুন",
-    "pastLoading": "লোড হচ্ছে…",
-    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
-    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
-    "language": "ভাষা",
-    "auto": "স্বয়ংক্রিয়",
-    "help": "সহায়তা",
-    "close": "বন্ধ করুন",
-    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
-    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
-    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
-    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
-    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
-    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
-    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
-    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
-    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
-    "moreApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
-    "moreAppsAria": "TaiOne-এর অন্যান্য অ্যাপ (নতুন ট্যাবে খুলবে)",
-    "share": "শেয়ার করুন",
-    "shareCopied": "লিঙ্ক কপি হয়েছে।",
-    "shareFailed": "লিঙ্ক শেয়ার বা কপি করা যায়নি।",
-    "clear": "মুছুন",
-    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
-    "checking": "যাচাই চলছে…",
-    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
-    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
-  },
-  "id": {
-    "name": "Bahasa Indonesia",
-    "pastTitle": "Riwayat versi",
-    "pastCurrent": "Versi saat ini",
-    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
-    "openPast": "Buka",
-    "savePast": "Unduh",
-    "pastAll": "Tampilkan semua versi",
-    "pastLoading": "Memuat…",
-    "pastEmpty": "Belum ada versi sebelumnya.",
-    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
-    "language": "Bahasa",
-    "auto": "Otomatis",
-    "help": "Bantuan",
-    "close": "Tutup",
-    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
-    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
-    "download": "Unduh HTML untuk penggunaan offline",
-    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
-    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
-    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
-    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
-    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
-    "feedback": "Laporkan masalah / saran / ide aplikasi",
-    "moreApps": "Aplikasi TaiOne lainnya ↗",
-    "moreAppsAria": "Aplikasi TaiOne lainnya (terbuka di tab baru)",
-    "share": "Bagikan",
-    "shareCopied": "Tautan disalin.",
-    "shareFailed": "Tidak dapat membagikan atau menyalin tautan.",
-    "clear": "Hapus",
-    "checkUpdate": "Periksa dan instal pembaruan",
-    "checking": "Memeriksa…",
-    "latest": "Versi sudah terbaru.",
-    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
-  },
-  "vi": {
-    "name": "Tiếng Việt",
-    "pastTitle": "Lịch sử phiên bản",
-    "pastCurrent": "Phiên bản hiện tại",
-    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
-    "openPast": "Mở",
-    "savePast": "Tải xuống",
-    "pastAll": "Hiện tất cả phiên bản",
-    "pastLoading": "Đang tải…",
-    "pastEmpty": "Chưa có phiên bản cũ.",
-    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
-    "language": "Ngôn ngữ",
-    "auto": "Tự động",
-    "help": "Hướng dẫn",
-    "close": "Đóng",
-    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
-    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
-    "download": "Tải tệp HTML dùng ngoại tuyến",
-    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
-    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
-    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
-    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
-    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
-    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
-    "moreApps": "Ứng dụng khác của TaiOne ↗",
-    "moreAppsAria": "Ứng dụng khác của TaiOne (mở trong thẻ mới)",
-    "share": "Chia sẻ",
-    "shareCopied": "Đã sao chép liên kết.",
-    "shareFailed": "Không thể chia sẻ hoặc sao chép liên kết.",
-    "clear": "Xóa",
-    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
-    "checking": "Đang kiểm tra…",
-    "latest": "Bạn đang dùng phiên bản mới nhất.",
-    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
-  },
-  "th": {
-    "name": "ไทย",
-    "pastTitle": "ประวัติเวอร์ชัน",
-    "pastCurrent": "เวอร์ชันปัจจุบัน",
-    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
-    "openPast": "เปิด",
-    "savePast": "ดาวน์โหลด",
-    "pastAll": "แสดงทุกเวอร์ชัน",
-    "pastLoading": "กำลังโหลด…",
-    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
-    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
-    "language": "ภาษา",
-    "auto": "อัตโนมัติ",
-    "help": "วิธีใช้",
-    "close": "ปิด",
-    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
-    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
-    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
-    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
-    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
-    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
-    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
-    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
-    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
-    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
-    "moreAppsAria": "แอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
-    "share": "แชร์",
-    "shareCopied": "คัดลอกลิงก์แล้ว",
-    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกลิงก์ได้",
-    "clear": "ล้าง",
-    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
-    "checking": "กำลังตรวจสอบ…",
-    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
-    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "latest": "Ya tienes la versión más reciente.",
+    "updated": "Actualización guardada. Se aplicará al volver a abrir la app.",
+    "updateFailed": "Error al actualizar. Inténtalo de nuevo con conexión.",
+    "summaryIndTemplate": "Estimación PTU México (UMA {umaYear})\nPTU a repartir (10%): {pool}\n50% por días: {daysShare}\n50% por salarios: {wagesShare}\nPTU sin tope: {uncapped}\nTope 2021: {cap}\nPTU final (antes de ISR): {final}\nExento (15 UMA): {exempt}\nPTU gravada: {taxable}",
+    "summaryRosterTemplate": "Reparto PTU Empresa ({count} empleados · UMA {umaYear})\nPTU a repartir (10%): {pool}\nPTU sin tope total: {uncapped}\nTotal a pagar (con tope): {final}\nTotal exento (15 UMA): {exempt}\nTotal gravado: {taxable}"
   }
 };
 
 function matchLanguage(tag) {
   if (!tag) return;
-  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
-  if (base === 'zh') {
-    if (parts.includes('hant')) return 'zh-TW';
-    if (parts.includes('hans')) return 'zh-CN';
-    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
-  }
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
   if (Object.hasOwn(messages, base)) return base;
 }
 
@@ -813,21 +1651,433 @@ function detectLanguage(preferences, language) {
   return matchLanguage(primary) || 'en';
 }
 
-if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+if (typeof module !== 'undefined') {
+  module.exports = { APP_LANGS, messages, matchLanguage, detectLanguage };
+}
+</script>
+<script>
+'use strict';
+
+// (A) Class Region-Locked Law Metadata (R130 / R196)
+const LAW_META = Object.freeze({
+  region: 'MX',
+  taxYear: '2025-2026',
+  effectiveFrom: '2026-02-01',
+  reviewDue: '2027-02-01',
+  authority: 'STPS · SAT · INEGI (LFT Art. 117–131 & LISR Art. 93 XIV)',
+  officialUrl: 'https://www.gob.mx/stps'
+});
+
+// Official INEGI Daily UMA values in integer centavos (1 MXN = 100 centavos)
+const UMA_RATES = Object.freeze({
+  '2026': Object.freeze({ year: '2026', dailyCents: 11731, effectiveFrom: '2026-02-01' }),
+  '2025': Object.freeze({ year: '2025', dailyCents: 11314, effectiveFrom: '2025-02-01' })
+});
+
+const PTU_PROFIT_RATE_PCT = 10;
+const EXEMPT_UMA_DAYS = 15;
+
+function toUtcDayStamp(dateInput) {
+  if (typeof dateInput === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateInput)) {
+    const [y, m, d] = dateInput.split('-').map(Number);
+    return Date.UTC(y, m - 1, d);
+  }
+  const dt = dateInput instanceof Date ? dateInput : new Date(dateInput ?? Date.now());
+  if (Number.isNaN(dt.getTime())) return NaN;
+  return Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate());
+}
+
+function checkLawReviewDue(now = new Date()) {
+  const todayUtc = toUtcDayStamp(now);
+  const dueUtc = toUtcDayStamp(LAW_META.reviewDue);
+  if (!Number.isFinite(todayUtc) || !Number.isFinite(dueUtc)) {
+    return { overdue: false, reviewDue: LAW_META.reviewDue, taxYear: LAW_META.taxYear };
+  }
+  return {
+    overdue: todayUtc >= dueUtc,
+    reviewDue: LAW_META.reviewDue,
+    taxYear: LAW_META.taxYear
+  };
+}
+
+function toSafeInt(value, max = 1e13) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(Math.round(n), max);
+}
+
+function parseMxnToCents(raw) {
+  if (typeof raw === 'number') {
+    return Number.isFinite(raw) && raw > 0 ? Math.round(raw * 100) : 0;
+  }
+  const cleaned = String(raw ?? '').replace(/[^0-9.]/g, '');
+  if (!cleaned) return 0;
+  const parts = cleaned.split('.');
+  const normalized = parts.length > 1 ? parts[0] + '.' + parts.slice(1).join('') : parts[0];
+  const n = Number(normalized);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(Math.round(n * 100), 1e14);
+}
+
+function formatMxn(cents, locale = 'es-MX') {
+  const val = (Number(cents) || 0) / 100;
+  try {
+    return new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'es-MX', {
+      style: 'currency',
+      currency: 'MXN',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(val);
+  } catch {
+    return '$' + val.toFixed(2);
+  }
+}
+
+// BigInt proportional division with half-up rounding to prevent MAX_SAFE_INTEGER overflow on MXN centavos
+function mulDivRoundBigInt(poolCents, weight, totalWeight) {
+  const pool = BigInt(Math.max(0, Math.round(poolCents)));
+  const w = BigInt(Math.max(0, Math.round(weight)));
+  const total = BigInt(Math.max(0, Math.round(totalWeight)));
+  if (pool === 0n || w === 0n || total === 0n) return 0;
+  const num = pool * w;
+  return Number((num * 2n + total) / (2n * total));
+}
+
+// Hamilton (largest-remainder) allocation in BigInt centavos: guarantees sum(shares) === poolCents
+function allocateProportionalBigInt(poolCents, weights) {
+  const pool = BigInt(Math.max(0, Math.round(poolCents)));
+  const bigWeights = weights.map(w => BigInt(Math.max(0, Math.round(w))));
+  const total = bigWeights.reduce((acc, w) => acc + w, 0n);
+  if (pool === 0n || total === 0n || bigWeights.length === 0) {
+    return bigWeights.map(() => 0);
+  }
+  const items = bigWeights.map((w, idx) => {
+    const prod = pool * w;
+    return {
+      idx,
+      floor: prod / total,
+      rem: prod % total,
+      weight: w
+    };
+  });
+  let allocated = items.reduce((acc, it) => acc + it.floor, 0n);
+  let leftover = Number(pool - allocated);
+  if (leftover > 0) {
+    const ranked = [...items].sort((a, b) => {
+      if (b.rem !== a.rem) return b.rem > a.rem ? 1 : -1;
+      if (b.weight !== a.weight) return b.weight > a.weight ? 1 : -1;
+      return a.idx - b.idx;
+    });
+    for (let i = 0; i < leftover && i < ranked.length; i++) {
+      ranked[i].floor += 1n;
+    }
+  }
+  return items.map(it => Number(it.floor));
+}
+
+function resolveUmaCents(umaYear = '2026', customUmaCents = 0) {
+  if (umaYear === 'custom') {
+    const custom = toSafeInt(customUmaCents, 1e8);
+    return custom > 0 ? custom : UMA_RATES['2026'].dailyCents;
+  }
+  return (UMA_RATES[umaYear] || UMA_RATES['2026']).dailyCents;
+}
+
+function resolvePtuPoolCents(poolMode, amountCents) {
+  const clean = toSafeInt(amountCents, 1e14);
+  if (poolMode === 'profit') {
+    return Math.round(clean * PTU_PROFIT_RATE_PCT / 100);
+  }
+  return clean;
+}
+
+function calculateIndividualPtu(input) {
+  const poolMode = input.poolMode === 'profit' ? 'profit' : 'ptu';
+  const rawPoolInputCents = toSafeInt(input.poolInputCents, 1e14);
+  const ptuPoolCents = resolvePtuPoolCents(poolMode, rawPoolInputCents);
+  const halfDaysPoolCents = Math.floor(ptuPoolCents / 2);
+  const halfWagesPoolCents = ptuPoolCents - halfDaysPoolCents;
+
+  const companyTotalDays = toSafeInt(input.companyTotalDays, 1e9);
+  const companyTotalWagesCents = toSafeInt(input.companyTotalWagesCents, 1e14);
+  const empDays = toSafeInt(input.empDays, 366);
+  const empRawWagesCents = toSafeInt(input.empWagesCents, 1e13);
+
+  const trustCapEnabled = Boolean(input.trustCapEnabled);
+  const highestBaseAnnualWageCents = toSafeInt(input.highestBaseAnnualWageCents, 1e13);
+  const trustMaxWageCents = trustCapEnabled && highestBaseAnnualWageCents > 0
+    ? Math.round(highestBaseAnnualWageCents * 120 / 100)
+    : 0;
+  const empEffectiveWageCents = trustMaxWageCents > 0
+    ? Math.min(empRawWagesCents, trustMaxWageCents)
+    : empRawWagesCents;
+  const trustWageCapped = trustMaxWageCents > 0 && empRawWagesCents > trustMaxWageCents;
+
+  const daysMismatch = companyTotalDays > 0 && empDays > companyTotalDays;
+  const wagesMismatch = companyTotalWagesCents > 0 && empEffectiveWageCents > companyTotalWagesCents;
+
+  const effectiveCompanyDays = Math.max(companyTotalDays, empDays);
+  const effectiveCompanyWagesCents = Math.max(companyTotalWagesCents, empEffectiveWageCents);
+
+  const daysShareCents = effectiveCompanyDays > 0 && companyTotalDays > 0
+    ? mulDivRoundBigInt(halfDaysPoolCents, empDays, effectiveCompanyDays)
+    : 0;
+  const wagesShareCents = effectiveCompanyWagesCents > 0 && companyTotalWagesCents > 0
+    ? mulDivRoundBigInt(halfWagesPoolCents, empEffectiveWageCents, effectiveCompanyWagesCents)
+    : 0;
+
+  const uncappedPtuCents = daysShareCents + wagesShareCents;
+
+  const empMonthlySalaryCents = toSafeInt(input.empMonthlySalaryCents, 1e12);
+  const threeYearAvgCents = toSafeInt(input.threeYearAvgCents, 1e12);
+  const oneMonthCapEnabled = Boolean(input.oneMonthCapEnabled);
+
+  const threeMonthsSalaryCents = empMonthlySalaryCents * 3;
+  const statutoryCapCents = oneMonthCapEnabled
+    ? empMonthlySalaryCents
+    : Math.max(threeMonthsSalaryCents, threeYearAvgCents);
+
+  const hasCapBasis = statutoryCapCents > 0;
+  const capApplied = hasCapBasis && uncappedPtuCents > statutoryCapCents;
+  const finalPtuCents = capApplied ? statutoryCapCents : uncappedPtuCents;
+  const capSavedCents = capApplied ? uncappedPtuCents - finalPtuCents : 0;
+  const capBasis = oneMonthCapEnabled
+    ? 'oneMonth'
+    : (threeYearAvgCents > threeMonthsSalaryCents ? 'threeYearAvg' : 'threeMonths');
+
+  const umaDailyCents = resolveUmaCents(input.umaYear, input.customUmaCents);
+  const exemptLimitCents = umaDailyCents * EXEMPT_UMA_DAYS;
+  const exemptPtuCents = Math.min(finalPtuCents, exemptLimitCents);
+  const taxablePtuCents = finalPtuCents - exemptPtuCents;
+
+  const daysFactorPct = effectiveCompanyDays > 0 && companyTotalDays > 0
+    ? (empDays / effectiveCompanyDays) * 100
+    : 0;
+  const wagesFactorPct = effectiveCompanyWagesCents > 0 && companyTotalWagesCents > 0
+    ? (empEffectiveWageCents / effectiveCompanyWagesCents) * 100
+    : 0;
+
+  return {
+    ptuPoolCents,
+    halfDaysPoolCents,
+    halfWagesPoolCents,
+    daysShareCents,
+    wagesShareCents,
+    uncappedPtuCents,
+    threeMonthsSalaryCents,
+    threeYearAvgCents,
+    statutoryCapCents,
+    hasCapBasis,
+    capApplied,
+    capBasis,
+    finalPtuCents,
+    capSavedCents,
+    umaDailyCents,
+    exemptLimitCents,
+    exemptPtuCents,
+    taxablePtuCents,
+    empEffectiveWageCents,
+    trustWageCapped,
+    trustMaxWageCents,
+    daysMismatch,
+    wagesMismatch,
+    daysFactorPct,
+    wagesFactorPct
+  };
+}
+
+function calculateRosterPtu(input) {
+  const poolMode = input.poolMode === 'profit' ? 'profit' : 'ptu';
+  const rawPoolInputCents = toSafeInt(input.poolInputCents, 1e14);
+  const ptuPoolCents = resolvePtuPoolCents(poolMode, rawPoolInputCents);
+  const halfDaysPoolCents = Math.floor(ptuPoolCents / 2);
+  const halfWagesPoolCents = ptuPoolCents - halfDaysPoolCents;
+
+  const trustCapEnabled = Boolean(input.trustCapEnabled);
+  const oneMonthCapEnabled = Boolean(input.oneMonthCapEnabled);
+  const umaDailyCents = resolveUmaCents(input.umaYear, input.customUmaCents);
+  const exemptLimitCents = umaDailyCents * EXEMPT_UMA_DAYS;
+
+  const employees = Array.isArray(input.employees) ? input.employees : [];
+  const normalized = employees.map((emp, idx) => {
+    const days = toSafeInt(emp.days, 366);
+    const annualWageCents = toSafeInt(emp.annualWageCents, 1e13);
+    const monthlySalaryCents = toSafeInt(emp.monthlySalaryCents, 1e12);
+    const threeYearAvgCents = toSafeInt(emp.threeYearAvgCents, 1e12);
+    const isTrust = Boolean(emp.isTrust);
+    return {
+      id: emp.id || `emp_${idx + 1}`,
+      name: String(emp.name || '').trim() || `#${idx + 1}`,
+      days,
+      annualWageCents,
+      monthlySalaryCents,
+      threeYearAvgCents,
+      isTrust
+    };
+  });
+
+  const nonTrustWages = normalized.filter(e => !e.isTrust).map(e => e.annualWageCents);
+  const highestBaseAnnualWageCents = nonTrustWages.length > 0 ? Math.max(...nonTrustWages) : 0;
+  const trustMaxWageCents = trustCapEnabled && highestBaseAnnualWageCents > 0
+    ? Math.round(highestBaseAnnualWageCents * 120 / 100)
+    : 0;
+
+  const effectiveWages = normalized.map(e => {
+    if (e.isTrust && trustMaxWageCents > 0) {
+      return Math.min(e.annualWageCents, trustMaxWageCents);
+    }
+    return e.annualWageCents;
+  });
+
+  const totalDays = normalized.reduce((s, e) => s + e.days, 0);
+  const totalEffectiveWagesCents = effectiveWages.reduce((s, w) => s + w, 0);
+
+  const daysShares = allocateProportionalBigInt(halfDaysPoolCents, normalized.map(e => e.days));
+  const wagesShares = allocateProportionalBigInt(halfWagesPoolCents, effectiveWages);
+
+  const rows = normalized.map((emp, i) => {
+    const daysShareCents = daysShares[i] || 0;
+    const wagesShareCents = wagesShares[i] || 0;
+    const uncappedCents = daysShareCents + wagesShareCents;
+    const threeMonthsCents = emp.monthlySalaryCents * 3;
+    const capLimitCents = oneMonthCapEnabled
+      ? emp.monthlySalaryCents
+      : Math.max(threeMonthsCents, emp.threeYearAvgCents);
+    const hasCapBasis = capLimitCents > 0;
+    const capApplied = hasCapBasis && uncappedCents > capLimitCents;
+    const finalCents = capApplied ? capLimitCents : uncappedCents;
+    const capSavedCents = capApplied ? uncappedCents - finalCents : 0;
+    const exemptCents = Math.min(finalCents, exemptLimitCents);
+    const taxableCents = finalCents - exemptCents;
+    return {
+      ...emp,
+      effectiveWageCents: effectiveWages[i],
+      trustWageCapped: emp.isTrust && trustMaxWageCents > 0 && emp.annualWageCents > trustMaxWageCents,
+      daysShareCents,
+      wagesShareCents,
+      uncappedCents,
+      capLimitCents,
+      hasCapBasis,
+      capApplied,
+      finalCents,
+      capSavedCents,
+      exemptCents,
+      taxableCents
+    };
+  });
+
+  const totalUncappedCents = rows.reduce((s, r) => s + r.uncappedCents, 0);
+  const totalFinalCents = rows.reduce((s, r) => s + r.finalCents, 0);
+  const totalCapSavedCents = rows.reduce((s, r) => s + r.capSavedCents, 0);
+  const totalExemptCents = rows.reduce((s, r) => s + r.exemptCents, 0);
+  const totalTaxableCents = rows.reduce((s, r) => s + r.taxableCents, 0);
+
+  return {
+    ptuPoolCents,
+    halfDaysPoolCents,
+    halfWagesPoolCents,
+    totalDays,
+    totalEffectiveWagesCents,
+    trustMaxWageCents,
+    umaDailyCents,
+    exemptLimitCents,
+    rows,
+    totalUncappedCents,
+    totalFinalCents,
+    totalCapSavedCents,
+    totalExemptCents,
+    totalTaxableCents
+  };
+}
+
+// R190: Spreadsheet formula-injection guard for CSV cells
+function escapeCsvCell(raw) {
+  let str = String(raw ?? '');
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = "'" + str;
+  }
+  if (/[",\r\n]/.test(str)) {
+    return '"' + str.replaceAll('"', '""') + '"';
+  }
+  return str;
+}
+
+function buildRosterCsv(rosterResult, labels) {
+  const header = [
+    labels.name || 'Employee',
+    labels.days || 'Days',
+    labels.wage || 'Computable Wage (MXN)',
+    labels.daysShare || '50% Days PTU',
+    labels.wagesShare || '50% Wages PTU',
+    labels.uncapped || 'Uncapped PTU',
+    labels.cap || '2021 Cap',
+    labels.final || 'Final PTU',
+    labels.exempt || '15 UMA Exempt',
+    labels.taxable || 'Taxable Excess'
+  ].map(escapeCsvCell).join(',');
+
+  const lines = [header];
+  for (const r of rosterResult.rows) {
+    lines.push([
+      r.name,
+      r.days,
+      (r.effectiveWageCents / 100).toFixed(2),
+      (r.daysShareCents / 100).toFixed(2),
+      (r.wagesShareCents / 100).toFixed(2),
+      (r.uncappedCents / 100).toFixed(2),
+      r.hasCapBasis ? (r.capLimitCents / 100).toFixed(2) : '',
+      (r.finalCents / 100).toFixed(2),
+      (r.exemptCents / 100).toFixed(2),
+      (r.taxableCents / 100).toFixed(2)
+    ].map(escapeCsvCell).join(','));
+  }
+  return '\uFEFF' + lines.join('\r\n');
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    LAW_META,
+    UMA_RATES,
+    PTU_PROFIT_RATE_PCT,
+    EXEMPT_UMA_DAYS,
+    checkLawReviewDue,
+    parseMxnToCents,
+    formatMxn,
+    mulDivRoundBigInt,
+    allocateProportionalBigInt,
+    calculateIndividualPtu,
+    calculateRosterPtu,
+    escapeCsvCell,
+    buildRosterCsv
+  };
+}
 </script>
 <script>
 'use strict';
 
 const el = id => document.getElementById(id);
-const storageKey = 'mx-ptu-calc.language';
+const STORAGE_LANG_KEY = 'mx-ptu-calc.language';
+const STORAGE_STATE_KEY = 'mx-ptu-calc.state.v1';
+
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
 let toastTimer = 0;
-function showToast(message, durationMs = 1800) {
-  if (!toast) return;
+let undoHandler = null;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
   clearTimeout(toastTimer);
-  toast.textContent = String(message ?? '');
+  const { durationMs = 2000, onUndo = null } = options;
+  toastText.textContent = String(message ?? '');
+  undoHandler = typeof onUndo === 'function' ? onUndo : null;
+  if (undoBtn) {
+    undoBtn.hidden = !undoHandler;
+    toast.classList.toggle('has-action', Boolean(undoHandler));
+  }
   if (typeof toast.showPopover === 'function') {
     try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     try { toast.showPopover(); } catch {}
@@ -835,26 +2085,498 @@ function showToast(message, durationMs = 1800) {
   toast.classList.add('show');
   toastTimer = setTimeout(() => {
     toast.classList.remove('show');
+    undoHandler = null;
+    if (undoBtn) undoBtn.hidden = true;
+    toast.classList.remove('has-action');
     if (typeof toast.hidePopover === 'function') {
       try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     }
   }, durationMs);
 }
+
+if (undoBtn) {
+  undoBtn.onclick = () => {
+    const fn = undoHandler;
+    undoHandler = null;
+    clearTimeout(toastTimer);
+    toast.classList.remove('show', 'has-action');
+    undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+    if (fn) fn();
+  };
+}
+
+function createSampleState() {
+  return {
+    mode: 'individual',
+    mobileTab: 'inputs',
+    poolMode: 'ptu',
+    poolInputCents: 180000000, // $1,800,000.00 MXN distributable PTU (10% of $18M)
+    companyTotalDays: 14600,   // ~40 full-time employees * 365 days
+    companyTotalWagesCents: 1200000000, // $12,000,000.00 MXN total annual base wages
+    umaYear: '2026',
+    ind: {
+      days: 365,
+      annualWageCents: 36000000,      // $360,000 MXN/yr ($30,000/mo)
+      monthlySalaryCents: 3000000,    // $30,000 MXN/mo -> 3 mo cap = $90,000
+      threeYearAvgCents: 4200000,     // $42,000 MXN 3-yr avg
+      trustCapEnabled: false,
+      highestBaseAnnualWageCents: 28000000,
+      oneMonthCapEnabled: false
+    },
+    roster: {
+      trustCapEnabled: false,
+      oneMonthCapEnabled: false,
+      employees: [
+        { id: 'e1', name: 'Sofía Hernández', days: 365, annualWageCents: 21600000, monthlySalaryCents: 1800000, threeYearAvgCents: 2400000, isTrust: false },
+        { id: 'e2', name: 'Carlos Mendoza', days: 365, annualWageCents: 30000000, monthlySalaryCents: 2500000, threeYearAvgCents: 3800000, isTrust: false },
+        { id: 'e3', name: 'Valeria Ruiz', days: 290, annualWageCents: 18000000, monthlySalaryCents: 1862000, threeYearAvgCents: 1950000, isTrust: false },
+        { id: 'e4', name: 'Mateo López', days: 365, annualWageCents: 54000000, monthlySalaryCents: 4500000, threeYearAvgCents: 6500000, isTrust: true }
+      ]
+    }
+  };
+}
+
+function createEmptyState() {
+  return {
+    mode: 'individual',
+    mobileTab: 'inputs',
+    poolMode: 'ptu',
+    poolInputCents: 0,
+    companyTotalDays: 0,
+    companyTotalWagesCents: 0,
+    umaYear: '2026',
+    ind: {
+      days: 0,
+      annualWageCents: 0,
+      monthlySalaryCents: 0,
+      threeYearAvgCents: 0,
+      trustCapEnabled: false,
+      highestBaseAnnualWageCents: 0,
+      oneMonthCapEnabled: false
+    },
+    roster: {
+      trustCapEnabled: false,
+      oneMonthCapEnabled: false,
+      employees: []
+    }
+  };
+}
+
+function cloneState(s) {
+  return JSON.parse(JSON.stringify(s));
+}
+
+function sanitizeState(raw) {
+  const base = createSampleState();
+  if (!raw || typeof raw !== 'object') return base;
+  const s = cloneState(base);
+  if (raw.mode === 'roster') s.mode = 'roster';
+  if (raw.mobileTab === 'result') s.mobileTab = 'result';
+  if (raw.poolMode === 'profit') s.poolMode = 'profit';
+  if (Number.isFinite(Number(raw.poolInputCents)) && Number(raw.poolInputCents) >= 0) {
+    s.poolInputCents = Math.round(Number(raw.poolInputCents));
+  }
+  if (Number.isFinite(Number(raw.companyTotalDays)) && Number(raw.companyTotalDays) >= 0) {
+    s.companyTotalDays = Math.round(Number(raw.companyTotalDays));
+  }
+  if (Number.isFinite(Number(raw.companyTotalWagesCents)) && Number(raw.companyTotalWagesCents) >= 0) {
+    s.companyTotalWagesCents = Math.round(Number(raw.companyTotalWagesCents));
+  }
+  if (raw.umaYear === '2025' || raw.umaYear === '2026') s.umaYear = raw.umaYear;
+  if (raw.ind && typeof raw.ind === 'object') {
+    const r = raw.ind;
+    if (Number.isFinite(Number(r.days)) && Number(r.days) >= 0) s.ind.days = Math.min(366, Math.round(Number(r.days)));
+    if (Number.isFinite(Number(r.annualWageCents)) && Number(r.annualWageCents) >= 0) s.ind.annualWageCents = Math.round(Number(r.annualWageCents));
+    if (Number.isFinite(Number(r.monthlySalaryCents)) && Number(r.monthlySalaryCents) >= 0) s.ind.monthlySalaryCents = Math.round(Number(r.monthlySalaryCents));
+    if (Number.isFinite(Number(r.threeYearAvgCents)) && Number(r.threeYearAvgCents) >= 0) s.ind.threeYearAvgCents = Math.round(Number(r.threeYearAvgCents));
+    s.ind.trustCapEnabled = Boolean(r.trustCapEnabled);
+    if (Number.isFinite(Number(r.highestBaseAnnualWageCents)) && Number(r.highestBaseAnnualWageCents) >= 0) {
+      s.ind.highestBaseAnnualWageCents = Math.round(Number(r.highestBaseAnnualWageCents));
+    }
+    s.ind.oneMonthCapEnabled = Boolean(r.oneMonthCapEnabled);
+  }
+  if (raw.roster && typeof raw.roster === 'object') {
+    s.roster.trustCapEnabled = Boolean(raw.roster.trustCapEnabled);
+    s.roster.oneMonthCapEnabled = Boolean(raw.roster.oneMonthCapEnabled);
+    if (Array.isArray(raw.roster.employees)) {
+      s.roster.employees = raw.roster.employees
+        .filter(e => e && typeof e === 'object')
+        .slice(0, 200)
+        .map((e, i) => ({
+          id: String(e.id || `emp_${i + 1}`),
+          name: String(e.name || '').trim() || `#${i + 1}`,
+          days: Math.min(366, Math.max(0, Math.round(Number(e.days) || 0))),
+          annualWageCents: Math.max(0, Math.round(Number(e.annualWageCents) || 0)),
+          monthlySalaryCents: Math.max(0, Math.round(Number(e.monthlySalaryCents) || 0)),
+          threeYearAvgCents: Math.max(0, Math.round(Number(e.threeYearAvgCents) || 0)),
+          isTrust: Boolean(e.isTrust)
+        }));
+    }
+  }
+  return s;
+}
+
+let state = createSampleState();
+try {
+  const saved = localStorage.getItem(STORAGE_STATE_KEY);
+  if (saved) state = sanitizeState(JSON.parse(saved));
+} catch {
+  state = createSampleState();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(state));
+  } catch {}
+}
+
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+try { choice ||= matchLanguage(localStorage.getItem(STORAGE_LANG_KEY)); } catch {}
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function fmt(cents) {
+  return formatMxn(cents, currentLang());
+}
+
+function fmtShort(cents) {
+  return formatMxn(cents, 'es-MX');
+}
+
+function fillTemplate(tpl, vars) {
+  let out = String(tpl || '');
+  for (const [k, v] of Object.entries(vars)) {
+    out = out.replaceAll('{' + k + '}', String(v ?? ''));
+  }
+  return out;
+}
+
+function syncInputsFromState() {
+  el('poolAmountInput').value = state.poolInputCents ? (state.poolInputCents / 100).toString() : '';
+  el('companyDaysInput').value = state.companyTotalDays ? String(state.companyTotalDays) : '';
+  el('companyWagesInput').value = state.companyTotalWagesCents ? (state.companyTotalWagesCents / 100).toString() : '';
+  el('umaYearSelect').value = state.umaYear;
+
+  el('empDaysInput').value = state.ind.days ? String(state.ind.days) : '';
+  el('empWagesInput').value = state.ind.annualWageCents ? (state.ind.annualWageCents / 100).toString() : '';
+  el('empMonthlyInput').value = state.ind.monthlySalaryCents ? (state.ind.monthlySalaryCents / 100).toString() : '';
+  el('empAvgInput').value = state.ind.threeYearAvgCents ? (state.ind.threeYearAvgCents / 100).toString() : '';
+  el('indTrustCheck').checked = state.ind.trustCapEnabled;
+  el('indHighestBaseInput').value = state.ind.highestBaseAnnualWageCents ? (state.ind.highestBaseAnnualWageCents / 100).toString() : '';
+  el('indHighestBaseWrap').hidden = !state.ind.trustCapEnabled;
+  el('indOneMonthCheck').checked = state.ind.oneMonthCapEnabled;
+
+  el('rosterTrustCheck').checked = state.roster.trustCapEnabled;
+  el('rosterOneMonthCheck').checked = state.roster.oneMonthCapEnabled;
+}
+
+function renderRosterList(t) {
+  const list = el('rosterList');
+  const empty = el('rosterEmpty');
+  const emps = state.roster.employees;
+  list.textContent = '';
+  empty.hidden = emps.length > 0;
+
+  for (const emp of emps) {
+    const row = document.createElement('div');
+    row.className = 'roster-item';
+
+    const main = document.createElement('div');
+    main.className = 'roster-item-main';
+
+    const nameEl = document.createElement('span');
+    nameEl.className = 'roster-item-name';
+    nameEl.textContent = emp.name + (emp.isTrust ? ` (${t.empTrustShort})` : '');
+
+    const subEl = document.createElement('span');
+    subEl.className = 'roster-item-sub';
+    subEl.dir = 'ltr';
+    subEl.textContent = `${emp.days} d · ${fmt(emp.annualWageCents)}/yr · 3mo: ${fmt(emp.monthlySalaryCents * 3)}`;
+
+    main.append(nameEl, subEl);
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'roster-del-btn';
+    delBtn.setAttribute('aria-label', `${t.empRemove}: ${emp.name}`);
+    delBtn.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+    delBtn.onclick = () => {
+      const snapshot = cloneState(state);
+      state.roster.employees = state.roster.employees.filter(x => x.id !== emp.id);
+      saveState();
+      render();
+      showToast(`${t.empRemove}: ${emp.name}`, {
+        durationMs: 4000,
+        onUndo: () => {
+          state = snapshot;
+          saveState();
+          syncInputsFromState();
+          render();
+        }
+      });
+    };
+
+    row.append(main, delBtn);
+    list.append(row);
+  }
+}
+
+function getActiveCalculation() {
+  if (state.mode === 'roster') {
+    return {
+      mode: 'roster',
+      res: calculateRosterPtu({
+        poolMode: state.poolMode,
+        poolInputCents: state.poolInputCents,
+        umaYear: state.umaYear,
+        trustCapEnabled: state.roster.trustCapEnabled,
+        oneMonthCapEnabled: state.roster.oneMonthCapEnabled,
+        employees: state.roster.employees
+      })
+    };
+  }
+  return {
+    mode: 'individual',
+    res: calculateIndividualPtu({
+      poolMode: state.poolMode,
+      poolInputCents: state.poolInputCents,
+      companyTotalDays: state.companyTotalDays,
+      companyTotalWagesCents: state.companyTotalWagesCents,
+      umaYear: state.umaYear,
+      empDays: state.ind.days,
+      empWagesCents: state.ind.annualWageCents,
+      empMonthlySalaryCents: state.ind.monthlySalaryCents,
+      threeYearAvgCents: state.ind.threeYearAvgCents,
+      trustCapEnabled: state.ind.trustCapEnabled,
+      highestBaseAnnualWageCents: state.ind.highestBaseAnnualWageCents,
+      oneMonthCapEnabled: state.ind.oneMonthCapEnabled
+    })
+  };
+}
+
+function renderLawReviewBanner(t) {
+  const banner = el('lawReviewBanner');
+  const check = checkLawReviewDue(new Date());
+  if (check.overdue) {
+    banner.textContent = fillTemplate(t.lawReviewWarn, {
+      taxYear: check.taxYear,
+      reviewDue: check.reviewDue
+    });
+    banner.hidden = false;
+  } else {
+    banner.hidden = true;
+  }
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+
+  renderLawReviewBanner(t);
+
+  // Mobile tab & mode state
+  const workspace = el('workspace');
+  workspace.dataset.mobileTab = state.mobileTab;
+  el('mobStickyBar').hidden = (state.mobileTab === 'result');
+  el('mobTabInputs').classList.toggle('is-active', state.mobileTab === 'inputs');
+  el('mobTabInputs').setAttribute('aria-selected', state.mobileTab === 'inputs' ? 'true' : 'false');
+  el('mobTabResult').classList.toggle('is-active', state.mobileTab === 'result');
+  el('mobTabResult').setAttribute('aria-selected', state.mobileTab === 'result' ? 'true' : 'false');
+
+  const isRoster = state.mode === 'roster';
+  el('modeIndividualBtn').classList.toggle('is-active', !isRoster);
+  el('modeIndividualBtn').setAttribute('aria-selected', !isRoster ? 'true' : 'false');
+  el('modeRosterBtn').classList.toggle('is-active', isRoster);
+  el('modeRosterBtn').setAttribute('aria-selected', isRoster ? 'true' : 'false');
+
+  el('poolModePtu').classList.toggle('is-active', state.poolMode === 'ptu');
+  el('poolModePtu').setAttribute('aria-pressed', state.poolMode === 'ptu' ? 'true' : 'false');
+  el('poolModeProfit').classList.toggle('is-active', state.poolMode === 'profit');
+  el('poolModeProfit').setAttribute('aria-pressed', state.poolMode === 'profit' ? 'true' : 'false');
+  el('poolAmountLabel').textContent = state.poolMode === 'profit' ? t.poolAmountLabelProfit : t.poolAmountLabelPtu;
+
+  el('companyTotalsWrap').hidden = isRoster;
+  el('indCard').hidden = isRoster;
+  el('rosterCard').hidden = !isRoster;
+  el('indAuditWrap').hidden = isRoster;
+  el('rosterTableWrap').hidden = !isRoster;
+  el('exportCsvBtn').hidden = !isRoster;
+  el('indHighestBaseWrap').hidden = !state.ind.trustCapEnabled;
+
+  const { res } = getActiveCalculation();
+
+  el('poolComputedHint').textContent = fillTemplate(t.poolComputedHint, {
+    ptu: fmt(res.ptuPoolCents),
+    daysPool: fmt(res.halfDaysPoolCents),
+    wagesPool: fmt(res.halfWagesPoolCents)
+  });
+
+  if (!isRoster) {
+    el('heroLabel').textContent = t.heroLabelInd;
+    el('heroOutput').textContent = fmt(res.finalPtuCents);
+    el('mobStickyVal').textContent = fmt(res.finalPtuCents);
+
+    const pill = el('statusPill');
+    if (res.capApplied) {
+      const basisMap = {
+        threeMonths: t.capBasisThreeMonths,
+        threeYearAvg: t.capBasisThreeYearAvg,
+        oneMonth: t.capBasisOneMonth
+      };
+      pill.textContent = fillTemplate(t.pillCapped, { basis: basisMap[res.capBasis] });
+      pill.classList.add('is-capped');
+    } else if (!res.hasCapBasis) {
+      pill.textContent = t.pillNoCapSet;
+      pill.classList.remove('is-capped');
+    } else {
+      pill.textContent = t.pillUncapped;
+      pill.classList.remove('is-capped');
+    }
+
+    if (res.daysMismatch || res.wagesMismatch) {
+      el('mismatchWarn').hidden = false;
+      el('mismatchWarn').textContent = t.mismatchWarn;
+    } else {
+      el('mismatchWarn').hidden = true;
+      el('mismatchWarn').textContent = '';
+    }
+
+    el('trustCapNote').hidden = !res.trustWageCapped;
+    if (res.trustWageCapped) {
+      el('trustCapNote').textContent = fillTemplate(t.trustCapNote, { max: fmt(res.trustMaxWageCents) });
+    }
+
+    el('bdLabel1').textContent = t.bdDays50;
+    el('bdVal1').textContent = fmt(res.daysShareCents);
+    el('bdLabel2').textContent = t.bdWages50;
+    el('bdVal2').textContent = fmt(res.wagesShareCents);
+    el('bdLabel3').textContent = t.bdUncapped;
+    el('bdVal3').textContent = fmt(res.uncappedPtuCents);
+    el('bdLabel4').textContent = t.bdCap2021;
+    el('bdVal4').textContent = res.hasCapBasis ? fmt(res.statutoryCapCents) : t.bdNotSet;
+    el('bdLabel5').textContent = t.bdExempt;
+    el('bdVal5').textContent = fmt(res.exemptPtuCents);
+    el('bdLabel6').textContent = t.bdTaxable;
+    el('bdVal6').textContent = fmt(res.taxablePtuCents);
+
+    el('auditPoolVal').textContent = `${fmt(res.halfDaysPoolCents)} + ${fmt(res.halfWagesPoolCents)}`;
+    el('auditDaysLabel').textContent = fillTemplate(t.stepDaysFormula, {
+      empDays: state.ind.days,
+      totalDays: Math.max(state.companyTotalDays, state.ind.days),
+      pct: res.daysFactorPct.toFixed(2)
+    });
+    el('auditDaysVal').textContent = fmt(res.daysShareCents);
+    el('auditWagesLabel').textContent = fillTemplate(t.stepWagesFormula, {
+      empWage: fmt(res.empEffectiveWageCents),
+      totalWages: fmt(Math.max(state.companyTotalWagesCents, res.empEffectiveWageCents)),
+      pct: res.wagesFactorPct.toFixed(2)
+    });
+    el('auditWagesVal').textContent = fmt(res.wagesShareCents);
+    el('auditCapLabel').textContent = fillTemplate(t.stepCapRule, {
+      threeMo: fmt(res.threeMonthsSalaryCents),
+      avg: fmt(res.threeYearAvgCents)
+    });
+    el('auditCapVal').textContent = res.hasCapBasis ? fmt(res.statutoryCapCents) : t.bdNotSet;
+    el('auditIsrNote').textContent = fillTemplate(t.stepIsrNote, {
+      exemptLimit: fmt(res.exemptLimitCents),
+      taxable: fmt(res.taxablePtuCents)
+    });
+  } else {
+    renderRosterList(t);
+    el('rosterMeta').textContent = fillTemplate(t.rosterSummaryMeta, {
+      count: res.rows.length,
+      days: res.totalDays,
+      wages: fmt(res.totalEffectiveWagesCents)
+    });
+    el('heroLabel').textContent = t.heroLabelRoster;
+    el('heroOutput').textContent = fmt(res.totalFinalCents);
+    el('mobStickyVal').textContent = fmt(res.totalFinalCents);
+
+    const pill = el('statusPill');
+    pill.textContent = fillTemplate(t.pillRoster, { count: res.rows.length });
+    pill.classList.toggle('is-capped', res.totalCapSavedCents > 0);
+
+    el('mismatchWarn').hidden = true;
+    const anyTrustCapped = res.rows.some(r => r.trustWageCapped);
+    el('trustCapNote').hidden = !anyTrustCapped;
+    if (anyTrustCapped) {
+      el('trustCapNote').textContent = fillTemplate(t.trustCapNote, { max: fmt(res.trustMaxWageCents) });
+    }
+
+    el('bdLabel1').textContent = t.bdDays50;
+    el('bdVal1').textContent = fmt(res.halfDaysPoolCents);
+    el('bdLabel2').textContent = t.bdWages50;
+    el('bdVal2').textContent = fmt(res.halfWagesPoolCents);
+    el('bdLabel3').textContent = t.bdUncapped;
+    el('bdVal3').textContent = fmt(res.totalUncappedCents);
+    el('bdLabel4').textContent = t.bdSaved;
+    el('bdVal4').textContent = fmt(res.totalCapSavedCents);
+    el('bdLabel5').textContent = t.bdExempt;
+    el('bdVal5').textContent = fmt(res.totalExemptCents);
+    el('bdLabel6').textContent = t.bdTaxable;
+    el('bdVal6').textContent = fmt(res.totalTaxableCents);
+
+    const tbody = el('rosterTableBody');
+    tbody.textContent = '';
+    for (const r of res.rows) {
+      const tr = document.createElement('tr');
+
+      const empTd = document.createElement('td');
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'tbl-emp-name';
+      nameSpan.textContent = r.name;
+      const subSpan = document.createElement('span');
+      subSpan.className = 'tbl-emp-sub';
+      subSpan.dir = 'ltr';
+      subSpan.textContent = `${r.days}d · ${fmtShort(r.effectiveWageCents)}`;
+      empTd.append(nameSpan, subSpan);
+      tr.append(empTd);
+
+      const cells = [
+        { text: fmtShort(r.uncappedCents), cls: 'num' },
+        { text: r.hasCapBasis ? fmtShort(r.capLimitCents) : '—', cls: 'num' },
+        { text: fmtShort(r.finalCents), cls: 'num accent-text' },
+        { text: fmtShort(r.taxableCents), cls: 'num' }
+      ];
+      for (const c of cells) {
+        const td = document.createElement('td');
+        td.className = c.cls;
+        td.dir = 'ltr';
+        td.textContent = c.text;
+        tr.append(td);
+      }
+      tbody.append(tr);
+    }
+  }
+}
 
 function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  const code = currentLang();
   const t = messages[code];
   document.documentElement.lang = code;
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  for (const node of document.querySelectorAll('[data-ph]')) {
+    const key = node.dataset.ph;
+    if (Object.hasOwn(t, key)) node.setAttribute('placeholder', t[key]);
+  }
   const moreApps = el('moreApps');
   if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
   const fb = el('feedback');
@@ -863,30 +2585,59 @@ function translate() {
     const params = new URLSearchParams({ app: 'mx-ptu-calc', v: ver, lang: code });
     fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
   }
+  render();
 }
+
 language.onchange = () => {
   choice = matchLanguage(language.value);
   try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
+    if (choice) localStorage.setItem(STORAGE_LANG_KEY, choice);
+    else localStorage.removeItem(STORAGE_LANG_KEY);
   } catch {}
   if (location.protocol !== 'file:') {
     const url = new URL(location.href);
     url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
+    history.replaceState(null, '', url);
   }
   translate();
 };
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
 el('help').onclick = () => dialog.showModal();
+
+// Copy text with Clipboard API + execCommand('copy') offline fallback (R151/R189)
+async function copyTextSafe(text, okMsg, failMsg) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(okMsg);
+      return true;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? okMsg : failMsg);
+    return ok;
+  } catch {
+    showToast(failMsg);
+    return false;
+  }
+}
+
 const shareBtn = el('share');
 if (shareBtn) {
-  // For result/interactive apps, move #share to the main page and include a readable summary (R053/R102).
   shareBtn.onclick = async () => {
-    const code = choice || detectLanguage(navigator.languages, navigator.language);
-    const t = messages[code];
+    const t = messages[currentLang()];
     const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
-    const title = document.title;
+    const title = t.appTitle;
     const summary = url ? `${title} — ${url}` : title;
     if (typeof navigator.share === 'function') {
       try {
@@ -896,37 +2647,285 @@ if (shareBtn) {
         if (err && err.name === 'AbortError') return;
       }
     }
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      try {
-        await navigator.clipboard.writeText(summary);
-        showToast(t.shareCopied);
-        return;
-      } catch {}
-    }
-    try {
-      const area = document.createElement('textarea');
-      area.value = summary;
-      area.setAttribute('readonly', '');
-      area.style.position = 'fixed';
-      area.style.opacity = '0';
-      document.body.append(area);
-      area.select();
-      const ok = document.execCommand('copy');
-      area.remove();
-      showToast(ok ? t.shareCopied : t.shareFailed);
-    } catch {
-      showToast(t.shareFailed);
-    }
+    await copyTextSafe(summary, t.shareCopied, t.shareFailed);
   };
 }
+
+// Mode & mobile tab handlers
+el('modeIndividualBtn').onclick = () => {
+  state.mode = 'individual';
+  saveState();
+  render();
+};
+
+el('modeRosterBtn').onclick = () => {
+  state.mode = 'roster';
+  saveState();
+  render();
+};
+
+el('mobTabInputs').onclick = () => {
+  state.mobileTab = 'inputs';
+  saveState();
+  render();
+};
+
+el('mobTabResult').onclick = () => {
+  state.mobileTab = 'result';
+  saveState();
+  render();
+};
+
+el('mobViewResultBtn').onclick = () => {
+  state.mobileTab = 'result';
+  saveState();
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+el('poolModePtu').onclick = () => {
+  state.poolMode = 'ptu';
+  saveState();
+  render();
+};
+
+el('poolModeProfit').onclick = () => {
+  state.poolMode = 'profit';
+  saveState();
+  render();
+};
+
+// Live input listeners
+el('poolAmountInput').oninput = e => {
+  state.poolInputCents = parseMxnToCents(e.target.value);
+  saveState();
+  render();
+};
+
+el('companyDaysInput').oninput = e => {
+  state.companyTotalDays = Math.max(0, Math.round(Number(e.target.value) || 0));
+  saveState();
+  render();
+};
+
+el('companyWagesInput').oninput = e => {
+  state.companyTotalWagesCents = parseMxnToCents(e.target.value);
+  saveState();
+  render();
+};
+
+el('umaYearSelect').onchange = e => {
+  state.umaYear = e.target.value === '2025' ? '2025' : '2026';
+  saveState();
+  render();
+};
+
+el('empDaysInput').oninput = e => {
+  state.ind.days = Math.min(366, Math.max(0, Math.round(Number(e.target.value) || 0)));
+  saveState();
+  render();
+};
+
+el('empWagesInput').oninput = e => {
+  state.ind.annualWageCents = parseMxnToCents(e.target.value);
+  saveState();
+  render();
+};
+
+el('empMonthlyInput').oninput = e => {
+  state.ind.monthlySalaryCents = parseMxnToCents(e.target.value);
+  saveState();
+  render();
+};
+
+el('empAvgInput').oninput = e => {
+  state.ind.threeYearAvgCents = parseMxnToCents(e.target.value);
+  saveState();
+  render();
+};
+
+el('indTrustCheck').onchange = e => {
+  state.ind.trustCapEnabled = Boolean(e.target.checked);
+  saveState();
+  render();
+};
+
+el('indHighestBaseInput').oninput = e => {
+  state.ind.highestBaseAnnualWageCents = parseMxnToCents(e.target.value);
+  saveState();
+  render();
+};
+
+el('indOneMonthCheck').onchange = e => {
+  state.ind.oneMonthCapEnabled = Boolean(e.target.checked);
+  saveState();
+  render();
+};
+
+el('rosterTrustCheck').onchange = e => {
+  state.roster.trustCapEnabled = Boolean(e.target.checked);
+  saveState();
+  render();
+};
+
+el('rosterOneMonthCheck').onchange = e => {
+  state.roster.oneMonthCapEnabled = Boolean(e.target.checked);
+  saveState();
+  render();
+};
+
+el('addEmpForm').onsubmit = e => {
+  e.preventDefault();
+  const name = el('newEmpName').value.trim();
+  const days = Math.min(366, Math.max(0, Math.round(Number(el('newEmpDays').value) || 0)));
+  const annualWageCents = parseMxnToCents(el('newEmpWage').value);
+  const monthlySalaryCents = parseMxnToCents(el('newEmpMonthly').value) || Math.round(annualWageCents / 12);
+  const threeYearAvgCents = parseMxnToCents(el('newEmpAvg').value);
+  const isTrust = Boolean(el('newEmpTrust').checked);
+
+  if (!name && days === 0 && annualWageCents === 0) {
+    el('newEmpName').focus();
+    showToast(messages[currentLang()].empEmptyWarn);
+    return;
+  }
+
+  state.roster.employees.push({
+    id: 'emp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+    name: name || `#${state.roster.employees.length + 1}`,
+    days,
+    annualWageCents,
+    monthlySalaryCents,
+    threeYearAvgCents,
+    isTrust
+  });
+
+  el('newEmpName').value = '';
+  el('newEmpDays').value = '';
+  el('newEmpWage').value = '';
+  el('newEmpMonthly').value = '';
+  el('newEmpAvg').value = '';
+  el('newEmpTrust').checked = false;
+
+  saveState();
+  render();
+};
+
+el('loadSampleBtn').onclick = () => {
+  const t = messages[currentLang()];
+  const prev = cloneState(state);
+  const sample = createSampleState();
+  sample.mode = state.mode;
+  sample.mobileTab = state.mobileTab;
+  state = sample;
+  saveState();
+  syncInputsFromState();
+  render();
+  showToast(t.sampleLoaded, {
+    durationMs: 4000,
+    onUndo: () => {
+      state = prev;
+      saveState();
+      syncInputsFromState();
+      render();
+    }
+  });
+};
+
+el('resetBtn').onclick = () => {
+  const t = messages[currentLang()];
+  const prev = cloneState(state);
+  const empty = createEmptyState();
+  empty.mode = state.mode;
+  empty.mobileTab = state.mobileTab;
+  state = empty;
+  saveState();
+  syncInputsFromState();
+  render();
+  showToast(t.resetDone, {
+    durationMs: 4000,
+    onUndo: () => {
+      state = prev;
+      saveState();
+      syncInputsFromState();
+      render();
+    }
+  });
+};
+
+el('copySummaryBtn').onclick = async () => {
+  const t = messages[currentLang()];
+  const { mode, res } = getActiveCalculation();
+  let text = '';
+  if (mode === 'roster') {
+    text = fillTemplate(t.summaryRosterTemplate, {
+      count: res.rows.length,
+      umaYear: state.umaYear,
+      pool: fmt(res.ptuPoolCents),
+      uncapped: fmt(res.totalUncappedCents),
+      final: fmt(res.totalFinalCents),
+      exempt: fmt(res.totalExemptCents),
+      taxable: fmt(res.totalTaxableCents)
+    });
+  } else {
+    text = fillTemplate(t.summaryIndTemplate, {
+      umaYear: state.umaYear,
+      pool: fmt(res.ptuPoolCents),
+      daysShare: fmt(res.daysShareCents),
+      wagesShare: fmt(res.wagesShareCents),
+      uncapped: fmt(res.uncappedPtuCents),
+      cap: res.hasCapBasis ? fmt(res.statutoryCapCents) : t.bdNotSet,
+      final: fmt(res.finalPtuCents),
+      exempt: fmt(res.exemptPtuCents),
+      taxable: fmt(res.taxablePtuCents)
+    });
+  }
+  await copyTextSafe(text, t.copied, t.copyFallback);
+};
+
+el('exportCsvBtn').onclick = () => {
+  const t = messages[currentLang()];
+  const { mode, res } = getActiveCalculation();
+  if (mode !== 'roster') return;
+  const csv = buildRosterCsv(res, {
+    name: t.colEmployee,
+    days: t.colDays,
+    wage: t.colWage,
+    daysShare: t.bdDays50,
+    wagesShare: t.bdWages50,
+    uncapped: t.bdUncapped,
+    cap: t.colCap,
+    final: t.colFinal,
+    exempt: t.bdExempt,
+    taxable: t.colTaxable
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.setAttribute('href', url);
+  a.setAttribute('download', `mx-ptu-${state.umaYear}.csv`);
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(t.csvExported);
+};
+
+el('printBtn').onclick = () => {
+  window.print();
+};
+
+function isSafeToReload() {
+  const active = document.activeElement;
+  if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) return false;
+  return true;
+}
+
+syncInputsFromState();
 translate();
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+if (typeof module !== 'undefined') {
+  module.exports = { isSafeToReload };
+}
 </script>
 </body>
 </html>

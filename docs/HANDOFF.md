@@ -1,41 +1,48 @@
-# mx-ptu-calc 接手紀錄
+# mx-ptu-calc 交接紀錄
 
-## 施工前查核與適用條件
+## 基本資料與分類
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+- **Slug / 資料夾**：`mx-ptu-calc`（`C:\projects\webApp\mx-ptu-calc`）
+- **顯示名稱**：`MX PTU Profit Sharing`（繁中：墨西哥法定員工分紅 PTU）
+- **地區分類**：**(A) 類硬法規地區限定**，`data-region="MX"`（Mexico）
+- **目前版號**：`v001 · Beta`（`version.js` = `v001`）
+- **語系支援**：雙語 `[es, en]`（`APP_LANGS = ['es', 'en']`，首選不支援自動回退 `en`）；`#language` 與 `#share` 均收進「？」彈窗頂端，手機 `<header>` 實測高度 45px（≤ 56px）。
+- **法規元資料**：`LAW_META` 導出於 `calc.js`（`region: 'MX'`, `taxYear: '2025-2026'`, `effectiveFrom: '2026-02-01'`, `reviewDue: '2027-02-01'`）；跨過 `reviewDue` 自動顯示 `#lawReviewBanner` 黃條並維持開放試算。
 
-## 預覽編號
+## 獨立評審團 2.1 與硬防線實測
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+- **評審團 2.1 最終評分**：**94 / 100**（第 2 輪複驗放行，**0 P0 / 0 P1**；第 1 輪 84/100 發現的 3 項 P1 與 3 項 P2 已全數修復並複驗通過；第 2 輪 3 項 P2 微調亦於收尾前順手補齊並重跑全套硬防線）。
+- **合規底線燈號**：R105 / R110 / R099 / R053 / R127 / R130 / R170 / R203 全數 **Pass**。
+- **自動化驗收**（最終編輯後全綠重跑）：
+  - `node --test tools/verify.mjs`：**19/19 Pass**（含 `LAW_META`、`reviewDue`、50/50 整數分＋BigInt＋Hamilton 零尾差、2021 雙上限、15 UMA 免稅、CSV BOM＋公式跳脫、18 語公開名稱與離線單檔白名單）。
+  - `node ../webapp-kit/tools/stability-lint.mjs mx-ptu-calc --strict`：**0 error(s), 0 warn(s)**。
+  - `node ../webapp-kit/tools/stability-smoke.mjs mx-ptu-calc`：**8/8 gates Pass**（無頭 Edge 雙端 1280×800 與 390×844 / 844×390 零水平溢位、零重疊遮擋、快速連點零錯誤）。
+  - 雙端實機截圖指標（R2 後）：桌機 `1280×800` `shRatio=1.11`、`headerH=44px`；手機 `390×844` Inputs `shRatio=1.47`、`headerH=45px`、Result `shRatio=1.26`。
 
-## 歷史版本
+## 公開清單 18 語系一句話自然簡介草稿（R040）
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+| 語系 | 公開名稱（`directory-names.json`） | 一句話自然簡介草稿 |
+| --- | --- | --- |
+| `en` | MX PTU Profit Sharing (Mexico) | Estimate Mexico LFT PTU profit sharing (50% days + 50% wages), 2021 cap, and 15 UMA tax exemption offline. |
+| `zh-TW` | 墨西哥法定員工分紅 PTU | 離線試算墨西哥 LFT 法定員工分紅 PTU（50% 天數＋50% 工資）、2021 雙上限與 15 UMA 免稅額。 |
+| `zh-CN` | 墨西哥法定员工分红 PTU | 离线试算墨西哥 LFT 法定员工分红 PTU（50% 天数＋50% 工资）、2021 双上限与 15 UMA 免税额。 |
+| `ja` | メキシコ法定利益配分 PTU | メキシコ労働法 PTU（出勤日数50%＋賃金50%）、2021年上限と15 UMA非課税枠をオフライン試算。 |
+| `ko` | 멕시코 법정 이익배분 PTU | 멕시코 노동법 PTU(근무일수 50%+임금 50%), 2021년 상한 및 15 UMA 비과세를 오프라인으로 계산합니다. |
+| `es` | Calculadora PTU México | Calcula en México el reparto PTU (50% días + 50% salarios), tope 2021 y exención de 15 UMA sin conexión. |
+| `pt` | Divisão de Lucros PTU México | Estime offline a participação nos lucros PTU do México (50% dias + 50% salários), teto 2021 e isenção de 15 UMA. |
+| `fr` | Participation PTU Mexique | Estimez hors ligne la participation PTU au Mexique (50 % jours + 50 % salaires), plafond 2021 et exonération 15 UMA. |
+| `de` | Mexiko PTU-Gewinnbeteiligung | Mexikanische PTU-Gewinnbeteiligung (50 % Tage + 50 % Lohn), 2021-Obergrenze und 15-UMA-Freibetrag offline berechnen. |
+| `it` | Utili Dipendenti PTU Messico | Calcola offline la partecipazione PTU in Messico (50% giorni + 50% salari), tetto 2021 ed esenzione 15 UMA. |
+| `ru` | Расчёт PTU (Мексика) | Офлайн-расчёт доли прибыли PTU в Мексике (50% дни + 50% зарплата), лимит 2021 и льгота 15 UMA. |
+| `tr` | Meksika PTU Kâr Paylaşımı | Meksika LFT PTU kâr paylaşımını (%50 gün + %50 maaş), 2021 tavanını ve 15 UMA muafiyetini çevrimdışı hesaplayın. |
+| `ar` | حاسبة أرباح PTU المكسيك | احسب حصة أرباح PTU القانونية في المكسيك (50% أيام + 50% أجور) وسقف 2021 وإعفاء 15 UMA دون إنترنت. |
+| `hi` | मेक्सिको PTU लाभ विभाजन | मेक्सिको LFT PTU लाभ हिस्सेदारी (50% दिन + 50% वेतन), 2021 सीमा और 15 UMA कर छूट ऑफ़लाइन गणना करें। |
+| `bn` | মেক্সিকো PTU লাভ বণ্টন | মেক্সিকো LFT PTU লাভ বণ্টন (৫০% দিন + ৫০% মজুরি), ২০২১ সীমা ও ১৫ UMA কর ছাড় অফলাইনে হিসাব করুন। |
+| `id` | Kalkulator PTU Meksiko | Hitung bagi hasil PTU Meksiko (50% hari + 50% upah), batas 2021, dan bebas pajak 15 UMA secara luring. |
+| `vi` | Chia lợi nhuận PTU Mexico | Ước tính ngoại tuyến chia lợi nhuận PTU Mexico (50% ngày + 50% lương), trần 2021 và miễn thuế 15 UMA. |
+| `th` | คำนวณส่วนแบ่งกำไร PTU เม็กซิโก | คำนวณส่วนแบ่งกำไร PTU ของเม็กซิโก (50% วันทำงาน + 50% ค่าจ้าง) เพดานปี 2021 และยกเว้นภาษี 15 UMA แบบออฟไลน์ |
 
-## 正式站瀏覽統計
+## 發布狀態
 
-- 使用 taione 的 GoatCounter，限定正式站 /mx-ptu-calc/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 mx-ptu-calc 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+- 已完成乾淨本機 Git 提交（`main`）與 Local 清單登記，並已釋放鎖。
+- **待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 directory-queue**（本對話依 R181 單線解耦規範不執行 `gh repo create` 或 `git push`）。
