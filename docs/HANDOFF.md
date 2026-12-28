@@ -46,3 +46,11 @@
 
 - 已完成乾淨本機 Git 提交（`main`）與 Local 清單登記，並已釋放鎖。
 - **待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 directory-queue**（本對話依 R181 單線解耦規範不執行 `gh repo create` 或 `git push`）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-28T01:18:10.524Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/mx-ptu-calc（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/mx-ptu-calc/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs mx-ptu-calc --sync --queue` 投遞至 `webApps` 待合批收錄。
