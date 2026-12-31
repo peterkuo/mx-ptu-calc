@@ -321,6 +321,63 @@ function renderLawReviewBanner(t) {
   }
 }
 
+let empDaysDraftInvalid = false;
+const pausedButtons = new Map();
+
+function syncEmpDaysValidation(t) {
+  const input = el('empDaysInput');
+  const limitInput = el('companyDaysInput');
+  const errEl = el('empDaysInputDraftError');
+  const results = [el('mobStickyBar'), el('resultCol')].filter(Boolean);
+  const actionButtons = [el('copySummaryBtn'), el('exportCsvBtn'), el('printBtn')].filter(Boolean);
+  const invalid = state.mode === 'individual' && empDaysDraftInvalid;
+
+  if (errEl) {
+    if (invalid) {
+      errEl.textContent = t.empDaysInvalid || '⚠ 0–366 · ≤ Total';
+      errEl.hidden = false;
+    } else {
+      errEl.textContent = '';
+      errEl.hidden = true;
+    }
+  }
+  if (input) {
+    if (invalid) {
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-errormessage', 'empDaysInputDraftError');
+    } else {
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-errormessage');
+    }
+  }
+  for (const node of results) {
+    node.classList.toggle('pending-input', invalid);
+  }
+  for (const button of actionButtons) {
+    if (invalid) {
+      if (!pausedButtons.has(button)) pausedButtons.set(button, button.disabled);
+      button.disabled = true;
+    } else if (pausedButtons.has(button)) {
+      button.disabled = pausedButtons.get(button);
+      pausedButtons.delete(button);
+    }
+  }
+  void limitInput;
+  return invalid;
+}
+
+function checkEmpDaysDraft(rawValue, companyRawValue) {
+  const raw = String(rawValue ?? '').trim();
+  if (raw === '') return false;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 0 || n > 366) return false;
+  const limitNum = Number(String(companyRawValue ?? '').trim());
+  if (String(companyRawValue ?? '').trim() !== '' && Number.isFinite(limitNum) && n > limitNum) {
+    return false;
+  }
+  return true;
+}
+
 function render() {
   const code = currentLang();
   const t = messages[code];
@@ -356,7 +413,16 @@ function render() {
   el('exportCsvBtn').hidden = !isRoster;
   el('indHighestBaseWrap').hidden = !state.ind.trustCapEnabled;
 
+  if (syncEmpDaysValidation(t)) {
+    return;
+  }
+
   const { res } = getActiveCalculation();
+  if (!isRoster && res.valid === false) {
+    empDaysDraftInvalid = true;
+    syncEmpDaysValidation(t);
+    return;
+  }
 
   el('poolComputedHint').textContent = fillTemplate(t.poolComputedHint, {
     ptu: fmt(res.ptuPoolCents),
@@ -649,7 +715,15 @@ el('poolAmountInput').oninput = e => {
 
 el('companyDaysInput').oninput = e => {
   state.companyTotalDays = Math.max(0, Math.round(Number(e.target.value) || 0));
-  saveState();
+  const empInput = el('empDaysInput');
+  if (empInput && empInput.value.trim() !== '') {
+    const valid = checkEmpDaysDraft(empInput.value, e.target.value);
+    empDaysDraftInvalid = !valid;
+    if (valid) state.ind.days = Math.round(Number(empInput.value));
+  } else {
+    empDaysDraftInvalid = false;
+  }
+  if (!empDaysDraftInvalid) saveState();
   render();
 };
 
@@ -666,8 +740,12 @@ el('umaYearSelect').onchange = e => {
 };
 
 el('empDaysInput').oninput = e => {
-  state.ind.days = Math.min(366, Math.max(0, Math.round(Number(e.target.value) || 0)));
-  saveState();
+  const valid = checkEmpDaysDraft(e.target.value, el('companyDaysInput').value);
+  empDaysDraftInvalid = !valid;
+  if (valid) {
+    state.ind.days = Math.round(Number(e.target.value));
+    saveState();
+  }
   render();
 };
 
@@ -762,6 +840,7 @@ el('loadSampleBtn').onclick = () => {
   sample.mode = state.mode;
   sample.mobileTab = state.mobileTab;
   state = sample;
+  empDaysDraftInvalid = false;
   saveState();
   syncInputsFromState();
   render();
@@ -769,6 +848,7 @@ el('loadSampleBtn').onclick = () => {
     durationMs: 4000,
     onUndo: () => {
       state = prev;
+      empDaysDraftInvalid = false;
       saveState();
       syncInputsFromState();
       render();
@@ -783,6 +863,7 @@ el('resetBtn').onclick = () => {
   empty.mode = state.mode;
   empty.mobileTab = state.mobileTab;
   state = empty;
+  empDaysDraftInvalid = false;
   saveState();
   syncInputsFromState();
   render();
@@ -790,6 +871,7 @@ el('resetBtn').onclick = () => {
     durationMs: 4000,
     onUndo: () => {
       state = prev;
+      empDaysDraftInvalid = false;
       saveState();
       syncInputsFromState();
       render();

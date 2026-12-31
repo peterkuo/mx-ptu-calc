@@ -1,23 +1,49 @@
 'use strict';
 
-// (A) Class Region-Locked Law Metadata (R130 / R196)
+// Adapter backed by self-contained calculator-kit runtime & descriptor (R236 single-repo).
+const _calcGlobal = typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this);
+const CalculatorKitRef = (typeof require === 'function' && typeof module !== 'undefined')
+  ? require('./calc-kit.js')
+  : _calcGlobal.CalculatorKit;
+const CalculatorDescriptorRef = (typeof require === 'function' && typeof module !== 'undefined')
+  ? require('./calc-descriptor.js')
+  : _calcGlobal.CalculatorDescriptor;
+
+if (!CalculatorKitRef || !CalculatorDescriptorRef) {
+  throw new Error('mx-ptu-calc requires calc-kit.js and calc-descriptor.js to load before calc.js');
+}
+
+const _individualEngine = CalculatorKitRef.createCalculatorEngine(CalculatorDescriptorRef);
+const _params2026 = CalculatorDescriptorRef.params.mx2026;
+const _params2025 = CalculatorDescriptorRef.params.mx2025;
+
+// (A) Class Region-Locked Law Metadata (derived directly from descriptor / LAW-SPEC.md)
 const LAW_META = Object.freeze({
-  region: 'MX',
-  taxYear: '2025-2026',
-  effectiveFrom: '2026-02-01',
-  reviewDue: '2027-02-01',
-  authority: 'STPS · SAT · INEGI (LFT Art. 117–131 & LISR Art. 93 XIV)',
-  officialUrl: 'https://www.gob.mx/stps'
+  region: CalculatorDescriptorRef.LAW_META.region,
+  taxYear: String(CalculatorDescriptorRef.LAW_META.taxYear),
+  effectiveFrom: CalculatorDescriptorRef.LAW_META.effectiveFrom,
+  reviewDue: CalculatorDescriptorRef.LAW_META.reviewDue,
+  authority: CalculatorDescriptorRef.LAW_META.authority,
+  officialUrl: CalculatorDescriptorRef.LAW_META.officialUrl,
+  timeZone: CalculatorDescriptorRef.LAW_META.timeZone
 });
 
 // Official INEGI Daily UMA values in integer centavos (1 MXN = 100 centavos)
 const UMA_RATES = Object.freeze({
-  '2026': Object.freeze({ year: '2026', dailyCents: 11731, effectiveFrom: '2026-02-01' }),
-  '2025': Object.freeze({ year: '2025', dailyCents: 11314, effectiveFrom: '2025-02-01' })
+  '2026': Object.freeze({
+    year: '2026',
+    dailyCents: Number(_params2026.umaRates['2026'].dailyCents),
+    effectiveFrom: '2026-02-01'
+  }),
+  '2025': Object.freeze({
+    year: '2025',
+    dailyCents: Number(_params2025.umaRates['2025'].dailyCents),
+    effectiveFrom: '2025-02-01'
+  })
 });
 
-const PTU_PROFIT_RATE_PCT = 10;
-const EXEMPT_UMA_DAYS = 15;
+const PTU_PROFIT_RATE_PCT = Number(_params2026.profitRatePct);
+const EXEMPT_UMA_DAYS = Number(_params2026.exemptUmaDays);
 
 function toUtcDayStamp(dateInput) {
   if (typeof dateInput === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateInput)) {
@@ -30,27 +56,33 @@ function toUtcDayStamp(dateInput) {
 }
 
 function checkLawReviewDue(now = new Date()) {
+  const refDate = now instanceof Date ? now : new Date(now);
+  const dueInfo = CalculatorKitRef.checkLawReviewDue(LAW_META, Number.isNaN(refDate.getTime()) ? new Date() : refDate);
   const todayUtc = toUtcDayStamp(now);
   const dueUtc = toUtcDayStamp(LAW_META.reviewDue);
-  if (!Number.isFinite(todayUtc) || !Number.isFinite(dueUtc)) {
-    return { overdue: false, reviewDue: LAW_META.reviewDue, taxYear: LAW_META.taxYear };
-  }
+  const isUtcDue = Number.isFinite(todayUtc) && Number.isFinite(dueUtc) && todayUtc >= dueUtc;
+  const isLocalDue = Boolean(dueInfo.localDate && dueInfo.localDate >= LAW_META.reviewDue);
   return {
-    overdue: todayUtc >= dueUtc,
+    overdue: Boolean(dueInfo.due || isLocalDue || isUtcDue),
     reviewDue: LAW_META.reviewDue,
     taxYear: LAW_META.taxYear
   };
 }
 
-function toSafeInt(value, max = 1e13) {
+function toSafeInt(value, max = 1e14) {
   const n = Number(value);
   if (!Number.isFinite(n) || n <= 0) return 0;
   return Math.min(Math.round(n), max);
 }
 
+function centsToDecimalStr(cents) {
+  const safe = BigInt(toSafeInt(cents, 1e14));
+  return CalculatorKitRef.formatMinorToDecimalString(safe, 2, '.');
+}
+
 function parseMxnToCents(raw) {
   if (typeof raw === 'number') {
-    return Number.isFinite(raw) && raw > 0 ? Math.round(raw * 100) : 0;
+    return Number.isFinite(raw) && raw > 0 ? Math.min(Math.round(raw * 100), 1e14) : 0;
   }
   const cleaned = String(raw ?? '').replace(/[^0-9.]/g, '');
   if (!cleaned) return 0;
@@ -75,20 +107,20 @@ function formatMxn(cents, locale = 'es-MX') {
   }
 }
 
-// BigInt proportional division with half-up rounding to prevent MAX_SAFE_INTEGER overflow on MXN centavos
+// BigInt proportional division via calculator-kit divRoundBigInt (HALF_UP)
 function mulDivRoundBigInt(poolCents, weight, totalWeight) {
-  const pool = BigInt(Math.max(0, Math.round(poolCents)));
-  const w = BigInt(Math.max(0, Math.round(weight)));
-  const total = BigInt(Math.max(0, Math.round(totalWeight)));
+  const pool = BigInt(Math.max(0, Math.round(Number(poolCents) || 0)));
+  const w = BigInt(Math.max(0, Math.round(Number(weight) || 0)));
+  const total = BigInt(Math.max(0, Math.round(Number(totalWeight) || 0)));
   if (pool === 0n || w === 0n || total === 0n) return 0;
-  const num = pool * w;
-  return Number((num * 2n + total) / (2n * total));
+  return Number(CalculatorKitRef.divRoundBigInt(pool * w, total, 'HALF_UP'));
 }
 
 // Hamilton (largest-remainder) allocation in BigInt centavos: guarantees sum(shares) === poolCents
+// Preserves legacy tie-breaking (highest weight first, then original index ascending).
 function allocateProportionalBigInt(poolCents, weights) {
-  const pool = BigInt(Math.max(0, Math.round(poolCents)));
-  const bigWeights = weights.map(w => BigInt(Math.max(0, Math.round(w))));
+  const pool = BigInt(Math.max(0, Math.round(Number(poolCents) || 0)));
+  const bigWeights = weights.map(w => BigInt(Math.max(0, Math.round(Number(w) || 0))));
   const total = bigWeights.reduce((acc, w) => acc + w, 0n);
   if (pool === 0n || total === 0n || bigWeights.length === 0) {
     return bigWeights.map(() => 0);
@@ -102,8 +134,8 @@ function allocateProportionalBigInt(poolCents, weights) {
       weight: w
     };
   });
-  let allocated = items.reduce((acc, it) => acc + it.floor, 0n);
-  let leftover = Number(pool - allocated);
+  const allocated = items.reduce((acc, it) => acc + it.floor, 0n);
+  const leftover = Number(pool - allocated);
   if (leftover > 0) {
     const ranked = [...items].sort((a, b) => {
       if (b.rem !== a.rem) return b.rem > a.rem ? 1 : -1;
@@ -128,101 +160,94 @@ function resolveUmaCents(umaYear = '2026', customUmaCents = 0) {
 function resolvePtuPoolCents(poolMode, amountCents) {
   const clean = toSafeInt(amountCents, 1e14);
   if (poolMode === 'profit') {
-    return Math.round(clean * PTU_PROFIT_RATE_PCT / 100);
+    return Number(CalculatorKitRef.divRoundBigInt(BigInt(clean) * BigInt(PTU_PROFIT_RATE_PCT), 100n, 'HALF_UP'));
   }
   return clean;
 }
 
-function calculateIndividualPtu(input) {
+function evaluateIndividualRaw(rawInputs, options) {
+  return _individualEngine.evaluate(rawInputs, options);
+}
+
+function calculateIndividualPtu(input = {}) {
   const poolMode = input.poolMode === 'profit' ? 'profit' : 'ptu';
-  const rawPoolInputCents = toSafeInt(input.poolInputCents, 1e14);
-  const ptuPoolCents = resolvePtuPoolCents(poolMode, rawPoolInputCents);
-  const halfDaysPoolCents = Math.floor(ptuPoolCents / 2);
-  const halfWagesPoolCents = ptuPoolCents - halfDaysPoolCents;
+  const rawEmpDays = input.empDays;
+  const empDaysStr = (rawEmpDays === undefined || rawEmpDays === null || rawEmpDays === '')
+    ? '0'
+    : String(rawEmpDays).trim();
 
-  const companyTotalDays = toSafeInt(input.companyTotalDays, 1e9);
-  const companyTotalWagesCents = toSafeInt(input.companyTotalWagesCents, 1e14);
-  const empDays = toSafeInt(input.empDays, 366);
-  const empRawWagesCents = toSafeInt(input.empWagesCents, 1e13);
+  const companyTotalDaysInt = toSafeInt(input.companyTotalDays, 1e9);
+  const umaYearVal = (input.umaYear === '2025' || input.umaYear === '2026' || input.umaYear === 'custom' || input.umaYear === 'auto')
+    ? input.umaYear
+    : (input.evaluationDate ? 'auto' : '2026');
 
-  const trustCapEnabled = Boolean(input.trustCapEnabled);
-  const highestBaseAnnualWageCents = toSafeInt(input.highestBaseAnnualWageCents, 1e13);
-  const trustMaxWageCents = trustCapEnabled && highestBaseAnnualWageCents > 0
-    ? Math.round(highestBaseAnnualWageCents * 120 / 100)
+  const rawPayload = {
+    poolMode,
+    poolInput: centsToDecimalStr(input.poolInputCents),
+    companyTotalDays: String(companyTotalDaysInt),
+    companyTotalWages: centsToDecimalStr(input.companyTotalWagesCents),
+    umaYear: umaYearVal,
+    customUma: centsToDecimalStr(toSafeInt(input.customUmaCents, 1e8)),
+    empDays: empDaysStr,
+    empWages: centsToDecimalStr(toSafeInt(input.empWagesCents, 1e13)),
+    empMonthlySalary: centsToDecimalStr(toSafeInt(input.empMonthlySalaryCents, 1e12)),
+    threeYearAvg: centsToDecimalStr(toSafeInt(input.threeYearAvgCents, 1e12)),
+    trustCapEnabled: Boolean(input.trustCapEnabled),
+    highestBaseAnnualWage: centsToDecimalStr(toSafeInt(input.highestBaseAnnualWageCents, 1e13)),
+    oneMonthCapEnabled: Boolean(input.oneMonthCapEnabled)
+  };
+
+  const evalOpts = input.evaluationDate ? { evaluationDate: input.evaluationDate } : {};
+  const evalRes = _individualEngine.evaluate(rawPayload, evalOpts);
+  if (!evalRes.actionsAllowed || !evalRes.snapshot) {
+    return {
+      valid: false,
+      status: evalRes.status,
+      errorField: evalRes.errorField,
+      reason: evalRes.reason
+    };
+  }
+
+  const out = evalRes.snapshot.outputs;
+  const empDaysNum = Number(empDaysStr);
+  const effectiveCompanyDaysNum = Number(out.effectiveCompanyDays);
+  const effectiveCompanyWagesNum = Number(out.effectiveCompanyWagesCents);
+  const empEffectiveWageNum = Number(out.empEffectiveWageCents);
+
+  const daysFactorPct = effectiveCompanyDaysNum > 0 && companyTotalDaysInt > 0
+    ? (empDaysNum / effectiveCompanyDaysNum) * 100
     : 0;
-  const empEffectiveWageCents = trustMaxWageCents > 0
-    ? Math.min(empRawWagesCents, trustMaxWageCents)
-    : empRawWagesCents;
-  const trustWageCapped = trustMaxWageCents > 0 && empRawWagesCents > trustMaxWageCents;
-
-  const daysMismatch = companyTotalDays > 0 && empDays > companyTotalDays;
-  const wagesMismatch = companyTotalWagesCents > 0 && empEffectiveWageCents > companyTotalWagesCents;
-
-  const effectiveCompanyDays = Math.max(companyTotalDays, empDays);
-  const effectiveCompanyWagesCents = Math.max(companyTotalWagesCents, empEffectiveWageCents);
-
-  const daysShareCents = effectiveCompanyDays > 0 && companyTotalDays > 0
-    ? mulDivRoundBigInt(halfDaysPoolCents, empDays, effectiveCompanyDays)
-    : 0;
-  const wagesShareCents = effectiveCompanyWagesCents > 0 && companyTotalWagesCents > 0
-    ? mulDivRoundBigInt(halfWagesPoolCents, empEffectiveWageCents, effectiveCompanyWagesCents)
-    : 0;
-
-  const uncappedPtuCents = daysShareCents + wagesShareCents;
-
-  const empMonthlySalaryCents = toSafeInt(input.empMonthlySalaryCents, 1e12);
-  const threeYearAvgCents = toSafeInt(input.threeYearAvgCents, 1e12);
-  const oneMonthCapEnabled = Boolean(input.oneMonthCapEnabled);
-
-  const threeMonthsSalaryCents = empMonthlySalaryCents * 3;
-  const statutoryCapCents = oneMonthCapEnabled
-    ? empMonthlySalaryCents
-    : Math.max(threeMonthsSalaryCents, threeYearAvgCents);
-
-  const hasCapBasis = statutoryCapCents > 0;
-  const capApplied = hasCapBasis && uncappedPtuCents > statutoryCapCents;
-  const finalPtuCents = capApplied ? statutoryCapCents : uncappedPtuCents;
-  const capSavedCents = capApplied ? uncappedPtuCents - finalPtuCents : 0;
-  const capBasis = oneMonthCapEnabled
-    ? 'oneMonth'
-    : (threeYearAvgCents > threeMonthsSalaryCents ? 'threeYearAvg' : 'threeMonths');
-
-  const umaDailyCents = resolveUmaCents(input.umaYear, input.customUmaCents);
-  const exemptLimitCents = umaDailyCents * EXEMPT_UMA_DAYS;
-  const exemptPtuCents = Math.min(finalPtuCents, exemptLimitCents);
-  const taxablePtuCents = finalPtuCents - exemptPtuCents;
-
-  const daysFactorPct = effectiveCompanyDays > 0 && companyTotalDays > 0
-    ? (empDays / effectiveCompanyDays) * 100
-    : 0;
-  const wagesFactorPct = effectiveCompanyWagesCents > 0 && companyTotalWagesCents > 0
-    ? (empEffectiveWageCents / effectiveCompanyWagesCents) * 100
+  const wagesFactorPct = effectiveCompanyWagesNum > 0 && toSafeInt(input.companyTotalWagesCents, 1e14) > 0
+    ? (empEffectiveWageNum / effectiveCompanyWagesNum) * 100
     : 0;
 
   return {
-    ptuPoolCents,
-    halfDaysPoolCents,
-    halfWagesPoolCents,
-    daysShareCents,
-    wagesShareCents,
-    uncappedPtuCents,
-    threeMonthsSalaryCents,
-    threeYearAvgCents,
-    statutoryCapCents,
-    hasCapBasis,
-    capApplied,
-    capBasis,
-    finalPtuCents,
-    capSavedCents,
-    umaDailyCents,
-    exemptLimitCents,
-    exemptPtuCents,
-    taxablePtuCents,
-    empEffectiveWageCents,
-    trustWageCapped,
-    trustMaxWageCents,
-    daysMismatch,
-    wagesMismatch,
+    valid: true,
+    ruleSetId: evalRes.ruleSetId,
+    evaluationDate: evalRes.evaluationDate,
+    ptuPoolCents: Number(out.ptuPoolCents),
+    halfDaysPoolCents: Number(out.halfDaysPoolCents),
+    halfWagesPoolCents: Number(out.halfWagesPoolCents),
+    daysShareCents: Number(out.daysShareCents),
+    wagesShareCents: Number(out.wagesShareCents),
+    uncappedPtuCents: Number(out.uncappedPtuCents),
+    threeMonthsSalaryCents: Number(out.threeMonthsSalaryCents),
+    threeYearAvgCents: toSafeInt(input.threeYearAvgCents, 1e12),
+    statutoryCapCents: Number(out.statutoryCapCents),
+    hasCapBasis: Boolean(out.hasCapBasis),
+    capApplied: Boolean(out.capApplied),
+    capBasis: String(out.capBasis),
+    finalPtuCents: Number(out.finalPtuCents),
+    capSavedCents: Number(out.capSavedCents),
+    umaDailyCents: Number(out.umaDailyCents),
+    exemptLimitCents: Number(out.exemptLimitCents),
+    exemptPtuCents: Number(out.exemptPtuCents),
+    taxablePtuCents: Number(out.taxablePtuCents),
+    empEffectiveWageCents: empEffectiveWageNum,
+    trustWageCapped: Boolean(out.trustWageCapped),
+    trustMaxWageCents: Number(out.trustMaxWageCents),
+    daysMismatch: Boolean(out.daysMismatch),
+    wagesMismatch: Boolean(out.wagesMismatch),
     daysFactorPct,
     wagesFactorPct
   };
@@ -261,7 +286,7 @@ function calculateRosterPtu(input) {
   const nonTrustWages = normalized.filter(e => !e.isTrust).map(e => e.annualWageCents);
   const highestBaseAnnualWageCents = nonTrustWages.length > 0 ? Math.max(...nonTrustWages) : 0;
   const trustMaxWageCents = trustCapEnabled && highestBaseAnnualWageCents > 0
-    ? Math.round(highestBaseAnnualWageCents * 120 / 100)
+    ? Number(CalculatorKitRef.divRoundBigInt(BigInt(highestBaseAnnualWageCents) * 120n, 100n, 'HALF_UP'))
     : 0;
 
   const effectiveWages = normalized.map(e => {
@@ -332,48 +357,42 @@ function calculateRosterPtu(input) {
   };
 }
 
-// R190: Spreadsheet formula-injection guard for CSV cells
+// R190: Spreadsheet formula-injection guard delegated to calculator-kit
 function escapeCsvCell(raw) {
-  let str = String(raw ?? '');
-  if (/^[=+\-@\t\r]/.test(str)) {
-    str = "'" + str;
-  }
-  if (/[",\r\n]/.test(str)) {
-    return '"' + str.replaceAll('"', '""') + '"';
-  }
-  return str;
+  return CalculatorKitRef.formatCsvCell(raw);
 }
 
 function buildRosterCsv(rosterResult, labels) {
-  const header = [
-    labels.name || 'Employee',
-    labels.days || 'Days',
-    labels.wage || 'Computable Wage (MXN)',
-    labels.daysShare || '50% Days PTU',
-    labels.wagesShare || '50% Wages PTU',
-    labels.uncapped || 'Uncapped PTU',
-    labels.cap || '2021 Cap',
-    labels.final || 'Final PTU',
-    labels.exempt || '15 UMA Exempt',
-    labels.taxable || 'Taxable Excess'
-  ].map(escapeCsvCell).join(',');
+  const rows = [
+    [
+      labels.name || 'Employee',
+      labels.days || 'Days',
+      labels.wage || 'Computable Wage (MXN)',
+      labels.daysShare || '50% Days PTU',
+      labels.wagesShare || '50% Wages PTU',
+      labels.uncapped || 'Uncapped PTU',
+      labels.cap || '2021 Cap',
+      labels.final || 'Final PTU',
+      labels.exempt || '15 UMA Exempt',
+      labels.taxable || 'Taxable Excess'
+    ].map(v => ({ kind: 'text', value: v }))
+  ];
 
-  const lines = [header];
   for (const r of rosterResult.rows) {
-    lines.push([
-      r.name,
-      r.days,
-      (r.effectiveWageCents / 100).toFixed(2),
-      (r.daysShareCents / 100).toFixed(2),
-      (r.wagesShareCents / 100).toFixed(2),
-      (r.uncappedCents / 100).toFixed(2),
-      r.hasCapBasis ? (r.capLimitCents / 100).toFixed(2) : '',
-      (r.finalCents / 100).toFixed(2),
-      (r.exemptCents / 100).toFixed(2),
-      (r.taxableCents / 100).toFixed(2)
-    ].map(escapeCsvCell).join(','));
+    rows.push([
+      { kind: 'text', value: r.name },
+      { kind: 'validated-number', minor: BigInt(r.days), digits: 0 },
+      { kind: 'validated-number', minor: BigInt(r.effectiveWageCents), digits: 2 },
+      { kind: 'validated-number', minor: BigInt(r.daysShareCents), digits: 2 },
+      { kind: 'validated-number', minor: BigInt(r.wagesShareCents), digits: 2 },
+      { kind: 'validated-number', minor: BigInt(r.uncappedCents), digits: 2 },
+      r.hasCapBasis ? { kind: 'validated-number', minor: BigInt(r.capLimitCents), digits: 2 } : { kind: 'text', value: '' },
+      { kind: 'validated-number', minor: BigInt(r.finalCents), digits: 2 },
+      { kind: 'validated-number', minor: BigInt(r.exemptCents), digits: 2 },
+      { kind: 'validated-number', minor: BigInt(r.taxableCents), digits: 2 }
+    ]);
   }
-  return '\uFEFF' + lines.join('\r\n');
+  return CalculatorKitRef.serializeCsvWithBom(rows);
 }
 
 if (typeof module !== 'undefined') {
@@ -387,6 +406,7 @@ if (typeof module !== 'undefined') {
     formatMxn,
     mulDivRoundBigInt,
     allocateProportionalBigInt,
+    evaluateIndividualRaw,
     calculateIndividualPtu,
     calculateRosterPtu,
     escapeCsvCell,

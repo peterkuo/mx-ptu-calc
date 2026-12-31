@@ -475,4 +475,24 @@ test('LAW_META, reviewDue check, 50/50 split, 2021 cap, 15 UMA exemption & CSV s
   assert.ok(csv.startsWith('\uFEFF'));
   assert.ok(csv.includes("'=CMD()"));
   assert.ok(csv.includes("'+Luis"));
+
+  // MX-PTU-CALC-P2-001: Out-of-range empDays must be rejected (never clamped to 366 or 0)
+  for (const badDays of [367, -1, 1.5]) {
+    const rejected = calc.calculateIndividualPtu({
+      poolMode: 'ptu',
+      poolInputCents: 180000000,
+      companyTotalDays: 14600,
+      companyTotalWagesCents: 1200000000,
+      empDays: badDays,
+      empWagesCents: 36000000,
+      empMonthlySalaryCents: 3000000,
+      threeYearAvgCents: 4200000,
+      umaYear: '2026'
+    });
+    assert.equal(rejected.valid, false, `empDays=${badDays} must be rejected`);
+    assert.equal(rejected.errorField, 'empDays');
+  }
+  assert.equal(calc.LAW_META.reviewDue, '2027-01-15');
+  assert.equal(calc.checkLawReviewDue('2027-01-14').overdue, false);
+  assert.equal(calc.checkLawReviewDue('2027-01-15').overdue, true);
 });

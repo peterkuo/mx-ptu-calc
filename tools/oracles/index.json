@@ -1,0 +1,622 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "mx-ptu-calc",
+  "cases": [
+    {
+      "id": "MX-PTU-LAWSPEC-01",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-ptu-2026",
+      "evaluationDate": "2026-05-01",
+      "sourceRefs": [
+        "S1-SAT-PTU",
+        "S2-SCJN-Art127-VIII",
+        "LAW-SPEC-Case-1"
+      ],
+      "input": {
+        "poolMode": "ptu",
+        "poolInput": "100000.00",
+        "companyTotalDays": "365",
+        "companyTotalWages": "120000.00",
+        "umaYear": "auto",
+        "empDays": "365",
+        "empWages": "0.00",
+        "empMonthlySalary": "10000.00",
+        "threeYearAvg": "20000.00",
+        "trustCapEnabled": false,
+        "oneMonthCapEnabled": false
+      },
+      "expected": {
+        "uncappedPtuCents": "5000000",
+        "threeMonthsSalaryCents": "3000000",
+        "statutoryCapCents": "3000000",
+        "capApplied": true,
+        "capBasis": "threeMonths",
+        "finalPtuCents": "3000000",
+        "exemptLimitCents": "175965",
+        "exemptPtuCents": "175965",
+        "taxablePtuCents": "2824035"
+      },
+      "derivation": [
+        "50% days pool = $50,000.00; employee gets 365/365 = $50,000.00 raw PTU",
+        "Cap = max(3 × $10,000, $20,000) = $30,000.00 (threeMonths)",
+        "Payable = min($50,000, $30,000) = $30,000.00",
+        "2026 15 UMA exempt = 15 × $117.31 = $1,759.65; taxable = $30,000.00 − $1,759.65 = $28,240.35"
+      ]
+    },
+    {
+      "id": "MX-PTU-LAWSPEC-02",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-ptu-2026",
+      "evaluationDate": "2026-05-01",
+      "sourceRefs": [
+        "S1-SAT-PTU",
+        "LAW-SPEC-Case-2"
+      ],
+      "input": {
+        "poolMode": "ptu",
+        "poolInput": "100000.00",
+        "companyTotalDays": "365",
+        "companyTotalWages": "120000.00",
+        "umaYear": "auto",
+        "empDays": "365",
+        "empWages": "0.00",
+        "empMonthlySalary": "10000.00",
+        "threeYearAvg": "40000.00",
+        "trustCapEnabled": false,
+        "oneMonthCapEnabled": false
+      },
+      "expected": {
+        "uncappedPtuCents": "5000000",
+        "statutoryCapCents": "4000000",
+        "capApplied": true,
+        "capBasis": "threeYearAvg",
+        "finalPtuCents": "4000000",
+        "exemptPtuCents": "175965",
+        "taxablePtuCents": "3824035"
+      },
+      "derivation": [
+        "Cap = max(3 × $10,000, $40,000) = $40,000.00 (threeYearAvg)",
+        "Payable = min($50,000, $40,000) = $40,000.00; taxable = $40,000.00 − $1,759.65 = $38,240.35"
+      ]
+    },
+    {
+      "id": "MX-PTU-LAWSPEC-03",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-ptu-2026",
+      "evaluationDate": "2026-05-01",
+      "sourceRefs": [
+        "S1-SAT-PTU",
+        "LAW-SPEC-Case-3"
+      ],
+      "input": {
+        "poolMode": "ptu",
+        "poolInput": "30000.00",
+        "companyTotalDays": "365",
+        "companyTotalWages": "120000.00",
+        "umaYear": "auto",
+        "empDays": "365",
+        "empWages": "0.00",
+        "empMonthlySalary": "10000.00",
+        "threeYearAvg": "0.00",
+        "trustCapEnabled": false,
+        "oneMonthCapEnabled": false
+      },
+      "expected": {
+        "uncappedPtuCents": "1500000",
+        "statutoryCapCents": "3000000",
+        "capApplied": false,
+        "finalPtuCents": "1500000",
+        "exemptPtuCents": "175965",
+        "taxablePtuCents": "1324035"
+      },
+      "derivation": [
+        "Raw PTU = $15,000.00 < $30,000.00 cap -> payable $15,000.00",
+        "Taxable = $15,000.00 − $1,759.65 = $13,240.35"
+      ]
+    },
+    {
+      "id": "MX-PTU-LAWSPEC-04",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-ptu-2026",
+      "evaluationDate": "2026-05-01",
+      "sourceRefs": [
+        "S1-SAT-PTU",
+        "LISR-Art93-XIV",
+        "LAW-SPEC-Case-4"
+      ],
+      "input": {
+        "poolMode": "ptu",
+        "poolInput": "3000.00",
+        "companyTotalDays": "365",
+        "companyTotalWages": "120000.00",
+        "umaYear": "auto",
+        "empDays": "365",
+        "empWages": "0.00",
+        "empMonthlySalary": "10000.00",
+        "threeYearAvg": "0.00",
+        "trustCapEnabled": false,
+        "oneMonthCapEnabled": false
+      },
+      "expected": {
+        "finalPtuCents": "150000",
+        "exemptPtuCents": "150000",
+        "taxablePtuCents": "0"
+      },
+      "derivation": [
+        "Raw PTU = $1,500.00 <= $1,759.65 (15 UMA in 2026) -> fully exempt, taxable = $0.00"
+      ]
+    },
+    {
+      "id": "MX-PTU-LAWSPEC-05",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-ptu-2026",
+      "evaluationDate": "2026-05-01",
+      "sourceRefs": [
+        "S1-SAT-PTU",
+        "LFT-Art117-125",
+        "LAW-SPEC-Case-5"
+      ],
+      "input": {
+        "poolMode": "profit",
+        "poolInput": "10000000.00",
+        "companyTotalDays": "1000",
+        "companyTotalWages": "5000000.00",
+        "umaYear": "2026",
+        "empDays": "365",
+        "empWages": "300000.00",
+        "empMonthlySalary": "25000.00",
+        "threeYearAvg": "120000.00",
+        "trustCapEnabled": false,
+        "oneMonthCapEnabled": false
+      },
+      "expected": {
+        "ptuPoolCents": "100000000",
+        "halfDaysPoolCents": "50000000",
+        "halfWagesPoolCents": "50000000",
+        "daysShareCents": "18250000",
+        "wagesShareCents": "3000000",
+        "uncappedPtuCents": "21250000",
+        "statutoryCapCents": "12000000",
+        "capApplied": true,
+        "capBasis": "threeYearAvg",
+        "finalPtuCents": "12000000",
+        "capSavedCents": "9250000",
+        "exemptLimitCents": "175965",
+        "exemptPtuCents": "175965",
+        "taxablePtuCents": "11824035"
+      },
+      "derivation": [
+        "10% of $10,000,000.00 profit = $1,000,000.00 pool ($500k days + $500k wages)",
+        "Days share = $500,000 × 365 / 1000 = $182,500.00",
+        "Wages share = $500,000 × $300,000 / $5,000,000 = $30,000.00",
+        "Uncapped = $212,500.00; capped at 3-yr avg $120,000.00 (> 3 × $25,000 = $75,000.00)"
+      ]
+    },
+    {
+      "id": "MX-PTU-UMA-2025-RULESET",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "mx-ptu-2025",
+      "evaluationDate": "2025-05-01",
+      "sourceRefs": [
+        "INEGI-UMA-2025",
+        "mx-ptu-calc/tools/verify.mjs"
+      ],
+      "input": {
+        "poolMode": "ptu",
+        "poolInput": "10000.00",
+        "companyTotalDays": "100",
+        "companyTotalWages": "10000.00",
+        "umaYear": "auto",
+        "empDays": "10",
+        "empWages": "1000.00",
+        "empMonthlySalary": "5000.00",
+        "threeYearAvg": "0.00",
+        "trustCapEnabled": false,
+        "oneMonthCapEnabled": false
+      },
+      "expected": {
+        "umaDailyCents": "11314",
+        "exemptLimitCents": "169710",
+        "finalPtuCents": "100000",
+        "exemptPtuCents": "100000",
+        "taxablePtuCents": "0"
+      },
+      "derivation": [
+        "Evaluation date 2025-05-01 selects mx-ptu-2025 ruleSet (UMA $113.14/day)",
+        "15 UMA = 15 × $113.14 = $1,697.10; PTU $1,000.00 is fully exempt"
+      ]
+    },
+    {
+      "id": "MX-PTU-ODD-POOL-TRUST-1MO",
+      "kind": "rounding-edge",
+      "origin": "historical-regression",
+      "ruleVersion": "mx-ptu-2026",
+      "evaluationDate": "2026-05-01",
+      "sourceRefs": [
+        "LFT-Art127-II",
+        "LFT-Art127-III",
+        "mx-ptu-calc/tools/verify.mjs"
+      ],
+      "input": {
+        "poolMode": "ptu",
+        "poolInput": "100000.01",
+        "companyTotalDays": "730",
+        "companyTotalWages": "1000000.00",
+        "umaYear": "2026",
+        "empDays": "365",
+        "empWages": "800000.00",
+        "empMonthlySalary": "60000.00",
+        "threeYearAvg": "90000.00",
+        "trustCapEnabled": true,
+        "highestBaseAnnualWage": "400000.00",
+        "oneMonthCapEnabled": true
+      },
+      "expected": {
+        "halfDaysPoolCents": "5000000",
+        "halfWagesPoolCents": "5000001",
+        "empEffectiveWageCents": "48000000",
+        "trustMaxWageCents": "48000000",
+        "trustWageCapped": true,
+        "statutoryCapCents": "6000000",
+        "capBasis": "oneMonth",
+        "capApplied": false,
+        "finalPtuCents": "4900000"
+      },
+      "derivation": [
+        "Odd centavo pool 10,000,001 splits FLOOR into 5,000,000 (days) + 5,000,001 (wages)",
+        "Art. 127 II caps trust employee wage at $400,000 × 1.20 = $480,000.00",
+        "Days share = 5,000,000 × 365 / 730 = 2,500,000; Wages share = round_half_up(5,000,001 × 480,000 / 1,000,000) = 2,400,000",
+        "Art. 127 III one-month cap = $60,000.00; raw $49,000.00 < $60,000.00 -> capApplied = false"
+      ]
+    },
+    {
+      "id": "MX-PTU-DEFAULT-SAMPLE",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-ptu-2026",
+      "evaluationDate": "2026-05-01",
+      "sourceRefs": [
+        "S1-SAT-PTU",
+        "MX-PTU-CALC-P2-001"
+      ],
+      "input": {
+        "poolMode": "ptu",
+        "poolInput": "1800000.00",
+        "companyTotalDays": "14600",
+        "companyTotalWages": "12000000.00",
+        "umaYear": "2026",
+        "empDays": "365",
+        "empWages": "360000.00",
+        "empMonthlySalary": "30000.00",
+        "threeYearAvg": "42000.00",
+        "trustCapEnabled": false,
+        "oneMonthCapEnabled": false
+      },
+      "expected": {
+        "daysShareCents": "2250000",
+        "wagesShareCents": "2700000",
+        "uncappedPtuCents": "4950000",
+        "statutoryCapCents": "9000000",
+        "capApplied": false,
+        "finalPtuCents": "4950000",
+        "exemptPtuCents": "175965",
+        "taxablePtuCents": "4774035"
+      },
+      "derivation": [
+        "Pool $1,800,000 splits $900,000 days + $900,000 wages",
+        "Days share = $900,000 × 365 / 14,600 = $22,500.00",
+        "Wages share = $900,000 × $360,000 / $12,000,000 = $27,000.00",
+        "Total = $49,500.00 (< $90,000 cap); exempt = $1,759.65; taxable = $47,740.35"
+      ]
+    },
+    {
+      "id": "MX-PTU-LEAP-366-DAYS",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-ptu-2026",
+      "evaluationDate": "2026-05-01",
+      "sourceRefs": [
+        "MX-PTU-CALC-P2-001"
+      ],
+      "input": {
+        "poolMode": "ptu",
+        "poolInput": "1800000.00",
+        "companyTotalDays": "14600",
+        "companyTotalWages": "12000000.00",
+        "umaYear": "2026",
+        "empDays": "366",
+        "empWages": "360000.00",
+        "empMonthlySalary": "30000.00",
+        "threeYearAvg": "42000.00",
+        "trustCapEnabled": false,
+        "oneMonthCapEnabled": false
+      },
+      "expected": {
+        "daysShareCents": "2256164",
+        "wagesShareCents": "2700000",
+        "finalPtuCents": "4956164"
+      },
+      "derivation": [
+        "Days share = round_half_up(90,000,000 × 366 / 14,600) = 2,256,164 centavos ($22,561.64)",
+        "Wages share = $27,000.00 -> total = $49,561.64"
+      ]
+    },
+    {
+      "id": "MX-PTU-NO-CAP-BASIS",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-ptu-2026",
+      "evaluationDate": "2026-05-01",
+      "sourceRefs": [
+        "S1-SAT-PTU"
+      ],
+      "input": {
+        "poolMode": "ptu",
+        "poolInput": "100000.00",
+        "companyTotalDays": "365",
+        "companyTotalWages": "120000.00",
+        "umaYear": "2026",
+        "empDays": "365",
+        "empWages": "0.00",
+        "empMonthlySalary": "0.00",
+        "threeYearAvg": "0.00",
+        "trustCapEnabled": false,
+        "oneMonthCapEnabled": false
+      },
+      "expected": {
+        "hasCapBasis": false,
+        "capApplied": false,
+        "statutoryCapCents": "0",
+        "finalPtuCents": "5000000"
+      },
+      "derivation": [
+        "When monthly salary and 3-year average are both zero, no Art. 127 VIII cap basis exists -> uncapped PTU returned"
+      ]
+    },
+    {
+      "id": "MX-PTU-CUSTOM-UMA",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "mx-ptu-2026",
+      "evaluationDate": "2026-05-01",
+      "sourceRefs": [
+        "LISR-Art93-XIV"
+      ],
+      "input": {
+        "poolMode": "ptu",
+        "poolInput": "10000.00",
+        "companyTotalDays": "100",
+        "companyTotalWages": "10000.00",
+        "umaYear": "custom",
+        "customUma": "125.00",
+        "empDays": "50",
+        "empWages": "0.00",
+        "empMonthlySalary": "10000.00",
+        "threeYearAvg": "0.00",
+        "trustCapEnabled": false,
+        "oneMonthCapEnabled": false
+      },
+      "expected": {
+        "umaDailyCents": "12500",
+        "exemptLimitCents": "187500",
+        "finalPtuCents": "250000",
+        "exemptPtuCents": "187500",
+        "taxablePtuCents": "62500"
+      },
+      "derivation": [
+        "Custom UMA $125.00 × 15 = $1,875.00 exempt",
+        "PTU = $2,500.00 -> taxable = $2,500.00 − $1,875.00 = $625.00"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "MX-PTU-AMOUNT-001: MXN centavos (2 decimals, dot decimal, comma grouping, non-negative)",
+      "digits": 2,
+      "decimal": ".",
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "100000000000000",
+      "grouped": [
+        "12,345.67",
+        1234567
+      ],
+      "extra": [
+        [
+          "1,23",
+          null
+        ],
+        [
+          "1800000.00",
+          180000000
+        ],
+        [
+          "１００.５０",
+          10050
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "1.234",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "empDaysField": {
+        "basis": "MX-PTU-CALC-P2-001: Reject empDays outside 0..366 (never clamp 367->366 or -1->0) and recover cleanly",
+        "field": "empDays",
+        "outputId": "finalPtuCents",
+        "valid": [
+          "365",
+          4950000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "367",
+            null
+          ],
+          [
+            "1.5",
+            null
+          ],
+          [
+            "0",
+            2700000
+          ],
+          [
+            "366",
+            4956164
+          ],
+          [
+            "365",
+            4950000
+          ]
+        ]
+      },
+      "poolInputField": {
+        "basis": "MX-PTU-FIELD-POOL-001: Reject empty/negative/excess-precision poolInput and recover",
+        "field": "poolInput",
+        "outputId": "ptuPoolCents",
+        "valid": [
+          "1800000.00",
+          180000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-100",
+            null
+          ],
+          [
+            "1.234",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "1,800,000.00",
+            180000000
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "umaExemption2026Boundary": {
+        "basis": "LISR Art. 93 XIV 2026: 15 × $117.31 = $1,759.65 exempt boundary",
+        "field": "poolInput",
+        "outputId": "taxablePtuCents",
+        "before": [
+          {
+            "poolMode": "ptu",
+            "poolInput": "3519.28",
+            "companyTotalDays": "365",
+            "companyTotalWages": "1000.00",
+            "empDays": "365",
+            "empWages": "0.00",
+            "umaYear": "2026"
+          },
+          0
+        ],
+        "at": [
+          {
+            "poolMode": "ptu",
+            "poolInput": "3519.30",
+            "companyTotalDays": "365",
+            "companyTotalWages": "1000.00",
+            "empDays": "365",
+            "empWages": "0.00",
+            "umaYear": "2026"
+          },
+          0
+        ],
+        "after": [
+          {
+            "poolMode": "ptu",
+            "poolInput": "3519.32",
+            "companyTotalDays": "365",
+            "companyTotalWages": "1000.00",
+            "empDays": "365",
+            "empWages": "0.00",
+            "umaYear": "2026"
+          },
+          1
+        ]
+      },
+      "capThreeYearVsThreeMonthsBoundary": {
+        "basis": "LFT Art. 127 VIII: Statutory cap picks max(3mo salary $90,000, 3-yr avg)",
+        "field": "threeYearAvg",
+        "outputId": "statutoryCapCents",
+        "before": [
+          {
+            "empMonthlySalary": "30000.00",
+            "threeYearAvg": "89999.99"
+          },
+          9000000
+        ],
+        "at": [
+          {
+            "empMonthlySalary": "30000.00",
+            "threeYearAvg": "90000.00"
+          },
+          9000000
+        ],
+        "after": [
+          {
+            "empMonthlySalary": "30000.00",
+            "threeYearAvg": "90000.01"
+          },
+          9000001
+        ]
+      },
+      "umaRuleSetTransitionBoundary": {
+        "basis": "INEGI UMA ruleSet transition 2025 ($113.14) -> 2026 ($117.31) on 2026-02-01",
+        "field": "evaluationDate",
+        "outputId": "umaDailyCents",
+        "before": [
+          {
+            "umaYear": "auto",
+            "evaluationDate": "2026-01-31"
+          },
+          11314
+        ],
+        "at": [
+          {
+            "umaYear": "auto",
+            "evaluationDate": "2026-02-01"
+          },
+          11731
+        ],
+        "after": [
+          {
+            "umaYear": "auto",
+            "evaluationDate": "2026-02-02"
+          },
+          11731
+        ]
+      }
+    }
+  }
+}

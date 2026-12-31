@@ -34,10 +34,8 @@
 
 * { box-sizing: border-box; }
 
-/* R105 + R161: Scope [hidden] override to screen so @media print can always render full A4 report. */
-@media screen {
-  [hidden] { display: none !important; }
-}
+/* R105 + R202: Global [hidden] guard prevents hidden notices/details leaking in screen or print. */
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -982,6 +980,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .print-only-head h2 { font-size: 1.15rem; margin: 0; }
   .print-meta { margin: 2px 0 0; font-size: 0.8rem; color: #555; }
   .card { break-inside: avoid; border-color: #bbb; background: #fff; }
+  [hidden] { display: none !important; }
   #rosterTableWrap[hidden], #indAuditWrap[hidden] { display: none !important; }
 }
 
@@ -992,4 +991,17 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+body .pending-input { display: none !important; }
+.field-error {
+  color: #a63223;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+.text-input[aria-invalid="true"] {
+  border-color: #a63223;
+  box-shadow: 0 0 0 2px rgba(166, 50, 35, 0.14);
 }
