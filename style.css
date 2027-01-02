@@ -1005,3 +1005,6 @@ body .pending-input { display: none !important; }
   border-color: #a63223;
   box-shadow: 0 0 0 2px rgba(166, 50, 35, 0.14);
 }
+
+.share-result-bar { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.share-result-bar button { min-height: 44px; padding: .45rem .9rem; }
